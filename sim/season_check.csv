@@ -1,0 +1,7 @@
+harvest_fraction,policy,winter_fill_pct,annual_fulfilled_kg,closing_kg
+1.0,fixed_standard,100.00,7376.90,3053.50
+1.0,fixed_buffer,100.00,7326.90,3103.50
+0.7,fixed_standard,100.00,7044.33,262.55
+0.7,fixed_buffer,100.00,6994.33,312.55
+0.6,fixed_standard,48.54,6271.94,0.00
+0.6,fixed_buffer,52.77,6271.94,0.00

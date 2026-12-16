@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-28T00:47:54.358158+00:00",
+  "generatedAt": "2026-12-16T21:56:32.318850+00:00",
   "overallStatus": "PASS",
   "checks": {
     "db": {
       "command": "python db/verify.py",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 0.101,
+      "durationSeconds": 0.063,
       "output": [
         "OK: schema initialized, fixtures seeded, recursive CTE queries and FK/CHECK constraints verified."
       ]
@@ -15,7 +15,7 @@
       "command": "python plc/plc_verify.py",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 0.333,
+      "durationSeconds": 0.243,
       "output": [
         "[PASS] Parsed & validated FB_DryerSafetyControl.st (IEC 61131-3 structure + addresses)",
         "[PASS] Parsed & validated FB_WitheringAirflowControl.st (IEC 61131-3 structure + addresses)",
@@ -31,86 +31,88 @@
       "command": "python sim/policies.py --seed 42 --replications 1000",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 107.711
+      "durationSeconds": 148.146
     }
   },
   "simulation": {
     "benchmarkMetadata": {
       "experimentId": "EXP-EUROSIM-2027-BENCHMARK",
+      "startDayOfYear": 59,
       "seed": 42,
       "replications": 1000,
-      "completedAt": "2026-11-28T00:47:54.344459+00:00"
+      "completedAt": "2026-12-16T21:56:32.277115+00:00"
     },
     "policies": {
       "fixed_standard": {
+        "meanClosingInventoryKg": 3072.693602,
         "label": "Policy A1: Fixed Staffing + Standard Inventory (Baseline)",
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-FIXED_STANDARD",
-            "completedAt": "2026-11-28T00:46:37.480984+00:00",
+            "completedAt": "2026-12-16T21:54:37.058265+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
-            "annualFreshLeafProcessedKg": 41775.5772,
-            "annualFinishedTeaProducedKg": 10443.8943,
-            "averageDryerUtilizationPct": 41.3993,
-            "peakFlushQueueWaitHours": 8.4048
+            "annualFreshLeafProcessedKg": 41810.4776,
+            "annualFinishedTeaProducedKg": 10452.6194,
+            "averageDryerUtilizationPct": 41.4395,
+            "peakFlushQueueWaitHours": 8.4431
           },
           "winterDormancyResilience": {
-            "winterStockoutDays": 59,
-            "winterOrderFulfillmentPct": 50.8196,
-            "minimumWinterCashBalanceBdt": -1933541.9502,
+            "winterStockoutDays": 0,
+            "winterOrderFulfillmentPct": 100.0,
+            "minimumWinterCashBalanceBdt": -1781522.2408,
             "workingCapitalDeficitOccurred": true
           },
           "laborAndCostingKpis": {
             "totalOvertimeHoursPaid": 0.0,
-            "totalWorkerIdleHours": 14480.3893,
-            "averageAbsorptionCostBdtPerKg": 402.0641,
+            "totalWorkerIdleHours": 14476.2654,
+            "averageAbsorptionCostBdtPerKg": 401.8645,
             "totalMealAllowancesPaidBdt": 262800.0
           }
         },
         "confidenceIntervals95": {
           "annualFreshLeafProcessedKg": {
-            "mean": 41775.5772,
-            "std": 428.213,
-            "ci95Low": 41749.0363,
-            "ci95High": 41802.1181
+            "mean": 41810.4776,
+            "std": 404.6647,
+            "ci95Low": 41785.3962,
+            "ci95High": 41835.559
           },
           "annualFinishedTeaProducedKg": {
-            "mean": 10443.8943,
-            "std": 107.0532,
-            "ci95Low": 10437.2591,
-            "ci95High": 10450.5295
+            "mean": 10452.6194,
+            "std": 101.1662,
+            "ci95Low": 10446.3491,
+            "ci95High": 10458.8897
           },
           "averageDryerUtilizationPct": {
-            "mean": 41.3993,
-            "std": 0.4247,
-            "ci95Low": 41.373,
-            "ci95High": 41.4257
+            "mean": 41.4395,
+            "std": 0.3906,
+            "ci95Low": 41.4153,
+            "ci95High": 41.4637
           },
           "peakFlushQueueWaitHours": {
-            "mean": 8.4048,
-            "std": 0.8146,
-            "ci95Low": 8.3544,
-            "ci95High": 8.4553
+            "mean": 8.4431,
+            "std": 0.7956,
+            "ci95Low": 8.3938,
+            "ci95High": 8.4924
           },
           "winterStockoutDays": {
-            "mean": 59.0,
+            "mean": 0.0,
             "std": 0.0,
-            "ci95Low": 59.0,
-            "ci95High": 59.0
+            "ci95Low": 0.0,
+            "ci95High": 0.0
           },
           "winterOrderFulfillmentPct": {
-            "mean": 50.8196,
-            "std": 0.5629,
-            "ci95Low": 50.7847,
-            "ci95High": 50.8545
+            "mean": 100.0,
+            "std": 0.0,
+            "ci95Low": 100.0,
+            "ci95High": 100.0
           },
           "minimumWinterCashBalanceBdt": {
-            "mean": -1933541.9502,
-            "std": 21361.2199,
-            "ci95Low": -1934865.9324,
-            "ci95High": -1932217.9681
+            "mean": -1781522.2408,
+            "std": 20888.4992,
+            "ci95Low": -1782816.9234,
+            "ci95High": -1780227.5582
           },
           "workingCapitalDeficitRate": {
             "mean": 1.0,
@@ -125,16 +127,16 @@
             "ci95High": 0.0
           },
           "totalWorkerIdleHours": {
-            "mean": 14480.3893,
-            "std": 34.1397,
-            "ci95Low": 14478.2733,
-            "ci95High": 14482.5053
+            "mean": 14476.2654,
+            "std": 31.5885,
+            "ci95Low": 14474.3075,
+            "ci95High": 14478.2233
           },
           "averageAbsorptionCostBdtPerKg": {
-            "mean": 402.0641,
-            "std": 2.4354,
-            "ci95Low": 401.9132,
-            "ci95High": 402.2151
+            "mean": 401.8645,
+            "std": 2.3031,
+            "ci95Low": 401.7217,
+            "ci95High": 402.0072
           },
           "totalMealAllowancesPaidBdt": {
             "mean": 262800.0,
@@ -145,74 +147,75 @@
         }
       },
       "fixed_buffer": {
+        "meanClosingInventoryKg": 3122.693602,
         "label": "Policy A2: Fixed Staffing + Pre-Winter Buffer (400 kg)",
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-FIXED_BUFFER",
-            "completedAt": "2026-11-28T00:47:02.210836+00:00",
+            "completedAt": "2026-12-16T21:55:09.751977+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
-            "annualFreshLeafProcessedKg": 41775.5772,
-            "annualFinishedTeaProducedKg": 10443.8943,
-            "averageDryerUtilizationPct": 41.3993,
-            "peakFlushQueueWaitHours": 8.4048
+            "annualFreshLeafProcessedKg": 41810.4776,
+            "annualFinishedTeaProducedKg": 10452.6194,
+            "averageDryerUtilizationPct": 41.4395,
+            "peakFlushQueueWaitHours": 8.4431
           },
           "winterDormancyResilience": {
-            "winterStockoutDays": 59,
-            "winterOrderFulfillmentPct": 50.8196,
-            "minimumWinterCashBalanceBdt": -1946541.9502,
+            "winterStockoutDays": 0,
+            "winterOrderFulfillmentPct": 100.0,
+            "minimumWinterCashBalanceBdt": -1794522.2408,
             "workingCapitalDeficitOccurred": true
           },
           "laborAndCostingKpis": {
             "totalOvertimeHoursPaid": 0.0,
-            "totalWorkerIdleHours": 14480.3893,
-            "averageAbsorptionCostBdtPerKg": 402.0641,
+            "totalWorkerIdleHours": 14476.2654,
+            "averageAbsorptionCostBdtPerKg": 401.8645,
             "totalMealAllowancesPaidBdt": 262800.0
           }
         },
         "confidenceIntervals95": {
           "annualFreshLeafProcessedKg": {
-            "mean": 41775.5772,
-            "std": 428.213,
-            "ci95Low": 41749.0363,
-            "ci95High": 41802.1181
+            "mean": 41810.4776,
+            "std": 404.6647,
+            "ci95Low": 41785.3962,
+            "ci95High": 41835.559
           },
           "annualFinishedTeaProducedKg": {
-            "mean": 10443.8943,
-            "std": 107.0532,
-            "ci95Low": 10437.2591,
-            "ci95High": 10450.5295
+            "mean": 10452.6194,
+            "std": 101.1662,
+            "ci95Low": 10446.3491,
+            "ci95High": 10458.8897
           },
           "averageDryerUtilizationPct": {
-            "mean": 41.3993,
-            "std": 0.4247,
-            "ci95Low": 41.373,
-            "ci95High": 41.4257
+            "mean": 41.4395,
+            "std": 0.3906,
+            "ci95Low": 41.4153,
+            "ci95High": 41.4637
           },
           "peakFlushQueueWaitHours": {
-            "mean": 8.4048,
-            "std": 0.8146,
-            "ci95Low": 8.3544,
-            "ci95High": 8.4553
+            "mean": 8.4431,
+            "std": 0.7956,
+            "ci95Low": 8.3938,
+            "ci95High": 8.4924
           },
           "winterStockoutDays": {
-            "mean": 59.0,
+            "mean": 0.0,
             "std": 0.0,
-            "ci95Low": 59.0,
-            "ci95High": 59.0
+            "ci95Low": 0.0,
+            "ci95High": 0.0
           },
           "winterOrderFulfillmentPct": {
-            "mean": 50.8196,
-            "std": 0.5629,
-            "ci95Low": 50.7847,
-            "ci95High": 50.8545
+            "mean": 100.0,
+            "std": 0.0,
+            "ci95Low": 100.0,
+            "ci95High": 100.0
           },
           "minimumWinterCashBalanceBdt": {
-            "mean": -1946541.9502,
-            "std": 21361.2199,
-            "ci95Low": -1947865.9324,
-            "ci95High": -1945217.9681
+            "mean": -1794522.2408,
+            "std": 20888.4992,
+            "ci95Low": -1795816.9234,
+            "ci95High": -1793227.5582
           },
           "workingCapitalDeficitRate": {
             "mean": 1.0,
@@ -227,16 +230,16 @@
             "ci95High": 0.0
           },
           "totalWorkerIdleHours": {
-            "mean": 14480.3893,
-            "std": 34.1397,
-            "ci95Low": 14478.2733,
-            "ci95High": 14482.5053
+            "mean": 14476.2654,
+            "std": 31.5885,
+            "ci95Low": 14474.3075,
+            "ci95High": 14478.2233
           },
           "averageAbsorptionCostBdtPerKg": {
-            "mean": 402.0641,
-            "std": 2.4354,
-            "ci95Low": 401.9132,
-            "ci95High": 402.2151
+            "mean": 401.8645,
+            "std": 2.3031,
+            "ci95Low": 401.7217,
+            "ci95High": 402.0072
           },
           "totalMealAllowancesPaidBdt": {
             "mean": 262800.0,
@@ -247,74 +250,75 @@
         }
       },
       "seasonal_standard": {
+        "meanClosingInventoryKg": 3072.693602,
         "label": "Policy B1: Seasonal Staffing + Standard Inventory",
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-SEASONAL_STANDARD",
-            "completedAt": "2026-11-28T00:47:27.628607+00:00",
+            "completedAt": "2026-12-16T21:55:53.485287+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
-            "annualFreshLeafProcessedKg": 41775.5772,
-            "annualFinishedTeaProducedKg": 10443.8943,
-            "averageDryerUtilizationPct": 41.3993,
-            "peakFlushQueueWaitHours": 8.4048
+            "annualFreshLeafProcessedKg": 41810.4776,
+            "annualFinishedTeaProducedKg": 10452.6194,
+            "averageDryerUtilizationPct": 41.4395,
+            "peakFlushQueueWaitHours": 8.4431
           },
           "winterDormancyResilience": {
-            "winterStockoutDays": 59,
-            "winterOrderFulfillmentPct": 50.8196,
-            "minimumWinterCashBalanceBdt": -1470001.9502,
+            "winterStockoutDays": 0,
+            "winterOrderFulfillmentPct": 100.0,
+            "minimumWinterCashBalanceBdt": -1317982.2408,
             "workingCapitalDeficitOccurred": true
           },
           "laborAndCostingKpis": {
             "totalOvertimeHoursPaid": 0.0,
-            "totalWorkerIdleHours": 9664.3893,
-            "averageAbsorptionCostBdtPerKg": 357.6756,
+            "totalWorkerIdleHours": 9660.2654,
+            "averageAbsorptionCostBdtPerKg": 357.5134,
             "totalMealAllowancesPaidBdt": 190560.0
           }
         },
         "confidenceIntervals95": {
           "annualFreshLeafProcessedKg": {
-            "mean": 41775.5772,
-            "std": 428.213,
-            "ci95Low": 41749.0363,
-            "ci95High": 41802.1181
+            "mean": 41810.4776,
+            "std": 404.6647,
+            "ci95Low": 41785.3962,
+            "ci95High": 41835.559
           },
           "annualFinishedTeaProducedKg": {
-            "mean": 10443.8943,
-            "std": 107.0532,
-            "ci95Low": 10437.2591,
-            "ci95High": 10450.5295
+            "mean": 10452.6194,
+            "std": 101.1662,
+            "ci95Low": 10446.3491,
+            "ci95High": 10458.8897
           },
           "averageDryerUtilizationPct": {
-            "mean": 41.3993,
-            "std": 0.4247,
-            "ci95Low": 41.373,
-            "ci95High": 41.4257
+            "mean": 41.4395,
+            "std": 0.3906,
+            "ci95Low": 41.4153,
+            "ci95High": 41.4637
           },
           "peakFlushQueueWaitHours": {
-            "mean": 8.4048,
-            "std": 0.8146,
-            "ci95Low": 8.3544,
-            "ci95High": 8.4553
+            "mean": 8.4431,
+            "std": 0.7956,
+            "ci95Low": 8.3938,
+            "ci95High": 8.4924
           },
           "winterStockoutDays": {
-            "mean": 59.0,
+            "mean": 0.0,
             "std": 0.0,
-            "ci95Low": 59.0,
-            "ci95High": 59.0
+            "ci95Low": 0.0,
+            "ci95High": 0.0
           },
           "winterOrderFulfillmentPct": {
-            "mean": 50.8196,
-            "std": 0.5629,
-            "ci95Low": 50.7847,
-            "ci95High": 50.8545
+            "mean": 100.0,
+            "std": 0.0,
+            "ci95Low": 100.0,
+            "ci95High": 100.0
           },
           "minimumWinterCashBalanceBdt": {
-            "mean": -1470001.9502,
-            "std": 21361.2199,
-            "ci95Low": -1471325.9324,
-            "ci95High": -1468677.9681
+            "mean": -1317982.2408,
+            "std": 20888.4992,
+            "ci95Low": -1319276.9234,
+            "ci95High": -1316687.5582
           },
           "workingCapitalDeficitRate": {
             "mean": 1.0,
@@ -329,16 +333,16 @@
             "ci95High": 0.0
           },
           "totalWorkerIdleHours": {
-            "mean": 9664.3893,
-            "std": 34.1397,
-            "ci95Low": 9662.2733,
-            "ci95High": 9666.5053
+            "mean": 9660.2654,
+            "std": 31.5885,
+            "ci95Low": 9658.3075,
+            "ci95High": 9662.2233
           },
           "averageAbsorptionCostBdtPerKg": {
-            "mean": 357.6756,
-            "std": 1.981,
-            "ci95Low": 357.5528,
-            "ci95High": 357.7984
+            "mean": 357.5134,
+            "std": 1.8744,
+            "ci95Low": 357.3972,
+            "ci95High": 357.6295
           },
           "totalMealAllowancesPaidBdt": {
             "mean": 190560.0,
@@ -349,74 +353,75 @@
         }
       },
       "seasonal_buffer": {
+        "meanClosingInventoryKg": 3122.693602,
         "label": "Policy B2: Seasonal Staffing + Pre-Winter Buffer (400 kg)",
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-SEASONAL_BUFFER",
-            "completedAt": "2026-11-28T00:47:54.342106+00:00",
+            "completedAt": "2026-12-16T21:56:32.272265+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
-            "annualFreshLeafProcessedKg": 41775.5772,
-            "annualFinishedTeaProducedKg": 10443.8943,
-            "averageDryerUtilizationPct": 41.3993,
-            "peakFlushQueueWaitHours": 8.4048
+            "annualFreshLeafProcessedKg": 41810.4776,
+            "annualFinishedTeaProducedKg": 10452.6194,
+            "averageDryerUtilizationPct": 41.4395,
+            "peakFlushQueueWaitHours": 8.4431
           },
           "winterDormancyResilience": {
-            "winterStockoutDays": 59,
-            "winterOrderFulfillmentPct": 50.8196,
-            "minimumWinterCashBalanceBdt": -1483001.9502,
+            "winterStockoutDays": 0,
+            "winterOrderFulfillmentPct": 100.0,
+            "minimumWinterCashBalanceBdt": -1330982.2408,
             "workingCapitalDeficitOccurred": true
           },
           "laborAndCostingKpis": {
             "totalOvertimeHoursPaid": 0.0,
-            "totalWorkerIdleHours": 9664.3893,
-            "averageAbsorptionCostBdtPerKg": 357.6756,
+            "totalWorkerIdleHours": 9660.2654,
+            "averageAbsorptionCostBdtPerKg": 357.5134,
             "totalMealAllowancesPaidBdt": 190560.0
           }
         },
         "confidenceIntervals95": {
           "annualFreshLeafProcessedKg": {
-            "mean": 41775.5772,
-            "std": 428.213,
-            "ci95Low": 41749.0363,
-            "ci95High": 41802.1181
+            "mean": 41810.4776,
+            "std": 404.6647,
+            "ci95Low": 41785.3962,
+            "ci95High": 41835.559
           },
           "annualFinishedTeaProducedKg": {
-            "mean": 10443.8943,
-            "std": 107.0532,
-            "ci95Low": 10437.2591,
-            "ci95High": 10450.5295
+            "mean": 10452.6194,
+            "std": 101.1662,
+            "ci95Low": 10446.3491,
+            "ci95High": 10458.8897
           },
           "averageDryerUtilizationPct": {
-            "mean": 41.3993,
-            "std": 0.4247,
-            "ci95Low": 41.373,
-            "ci95High": 41.4257
+            "mean": 41.4395,
+            "std": 0.3906,
+            "ci95Low": 41.4153,
+            "ci95High": 41.4637
           },
           "peakFlushQueueWaitHours": {
-            "mean": 8.4048,
-            "std": 0.8146,
-            "ci95Low": 8.3544,
-            "ci95High": 8.4553
+            "mean": 8.4431,
+            "std": 0.7956,
+            "ci95Low": 8.3938,
+            "ci95High": 8.4924
           },
           "winterStockoutDays": {
-            "mean": 59.0,
+            "mean": 0.0,
             "std": 0.0,
-            "ci95Low": 59.0,
-            "ci95High": 59.0
+            "ci95Low": 0.0,
+            "ci95High": 0.0
           },
           "winterOrderFulfillmentPct": {
-            "mean": 50.8196,
-            "std": 0.5629,
-            "ci95Low": 50.7847,
-            "ci95High": 50.8545
+            "mean": 100.0,
+            "std": 0.0,
+            "ci95Low": 100.0,
+            "ci95High": 100.0
           },
           "minimumWinterCashBalanceBdt": {
-            "mean": -1483001.9502,
-            "std": 21361.2199,
-            "ci95Low": -1484325.9324,
-            "ci95High": -1481677.9681
+            "mean": -1330982.2408,
+            "std": 20888.4992,
+            "ci95Low": -1332276.9234,
+            "ci95High": -1329687.5582
           },
           "workingCapitalDeficitRate": {
             "mean": 1.0,
@@ -431,16 +436,16 @@
             "ci95High": 0.0
           },
           "totalWorkerIdleHours": {
-            "mean": 9664.3893,
-            "std": 34.1397,
-            "ci95Low": 9662.2733,
-            "ci95High": 9666.5053
+            "mean": 9660.2654,
+            "std": 31.5885,
+            "ci95Low": 9658.3075,
+            "ci95High": 9662.2233
           },
           "averageAbsorptionCostBdtPerKg": {
-            "mean": 357.6756,
-            "std": 1.981,
-            "ci95Low": 357.5528,
-            "ci95High": 357.7984
+            "mean": 357.5134,
+            "std": 1.8744,
+            "ci95Low": 357.3972,
+            "ci95High": 357.6295
           },
           "totalMealAllowancesPaidBdt": {
             "mean": 190560.0,
@@ -477,10 +482,10 @@
         "ci95High": -4816.0
       },
       "seasonal_buffer_minus_fixed_standard.averageAbsorptionCostBdtPerKg": {
-        "mean": -44.3885,
-        "std": 0.4545,
-        "ci95Low": -44.4167,
-        "ci95High": -44.3603
+        "mean": -44.3511,
+        "std": 0.4288,
+        "ci95Low": -44.3777,
+        "ci95High": -44.3245
       }
     }
   }

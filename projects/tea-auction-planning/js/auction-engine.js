@@ -103,7 +103,7 @@ export class AuctionEngine {
         breakEvenPremiumRequired = Math.round((breakEvenHammerPrice - (panchagarh ? panchagarh.expectedHammerPriceBdt : 0)) * 100) / 100;
       }
 
-      if (netRealizationPerKg > bestNetRealization) {
+      if (decision === "SOLD_SETTLE" && netRealizationPerKg > bestNetRealization) {
         bestNetRealization = netRealizationPerKg;
         recommendedVenueId = v.venueId;
       }
@@ -128,7 +128,7 @@ export class AuctionEngine {
       lot: { ...this.lot },
       venues: evaluatedVenues,
       recommendedVenueId,
-      bestNetRealizationPerKg: bestNetRealization
+      bestNetRealizationPerKg: recommendedVenueId ? bestNetRealization : null
     };
   }
 

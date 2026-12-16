@@ -205,14 +205,14 @@ export class DataPlatformEngine {
       }
 
       if (typeof d.grossWeightKg !== "number" || !Number.isFinite(d.grossWeightKg) || d.grossWeightKg <= 0 ||
-          typeof d.netWeightKg !== "number" || !Number.isFinite(d.netWeightKg) || d.netWeightKg <= 0) {
+          typeof d.netWeightKg !== "number" || !Number.isFinite(d.netWeightKg) || d.netWeightKg <= 0 || d.netWeightKg > d.grossWeightKg) {
         errors.push({
           type: "NEGATIVE_OR_ZERO_VALUE",
           table: "deliveries",
           field: "weight",
           value: d.grossWeightKg,
           index: idx,
-          message: `Negative, zero, or missing weight '${d.grossWeightKg}' detected on delivery '${d.deliveryId}'`
+          message: `Invalid gross or net weight '${d.grossWeightKg}' detected on delivery '${d.deliveryId}'`
         });
       }
     });

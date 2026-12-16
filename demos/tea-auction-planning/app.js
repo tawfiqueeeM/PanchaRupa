@@ -76,6 +76,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       kpiNetPrice.textContent = `BDT ${bestVenue.netRealizationPerKg.toFixed(2)}`;
       kpiNetTotal.textContent = `Proceeds: BDT ${bestVenue.netRealizationTotalBdt.toLocaleString()} (${lot.quantityKg} kg)`;
+    } else {
+      kpiBestVenue.textContent = "HOLD";
+      kpiBestVenueSub.textContent = "No venue meets the net reserve";
+      kpiNetPrice.textContent = "—";
+      kpiNetTotal.textContent = "Review relisting and withdrawal decisions";
     }
 
     const panchagarh = analysis.venues.find(v => v.venueId === "PANCHAGARH");

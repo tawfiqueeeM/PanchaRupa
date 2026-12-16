@@ -47,6 +47,7 @@ test("ShiftEngine - Double-booking overlap detects concurrency violation", () =>
   const evalResult = engine.loadScenario(overlapScenario);
 
   assert.equal(evalResult.isFeasible, false, "Double-booked roster must be flagged infeasible");
+  assert.ok(evalResult.coveredTaskMin < evalResult.totalTaskMin);
   const doubleBookings = evalResult.violations.filter(v => v.type === "DOUBLE_BOOKING_CONFLICT");
   assert.ok(doubleBookings.length > 0, "Must detect DOUBLE_BOOKING_CONFLICT");
   assert.equal(doubleBookings[0].workerId, "W-01", "Violation must specify W-01");

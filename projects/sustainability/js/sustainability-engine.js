@@ -14,6 +14,28 @@ export const TARIFFS = {
 };
 
 export class SustainabilityEngine {
+  // Independent wet-basis balance. Wet rejects have inlet moisture.
+  // Packaging is excluded. Measured energy is optional, never inferred.
+  static dryingBalance({inputLeafKg, leafMoisturePercent, targetMoisturePercent,
+                        wetRejectKg = 0, dryProductLossKg = 0, energyKwh = null}) {
+    const values = [inputLeafKg, leafMoisturePercent, targetMoisturePercent,
+                    wetRejectKg, dryProductLossKg];
+    if (!values.every(v => Number.isFinite(v) && v >= 0) || inputLeafKg <= 0 ||
+        wetRejectKg > inputLeafKg || leafMoisturePercent >= 100 ||
+        targetMoisturePercent > leafMoisturePercent ||
+        (energyKwh !== null && (!Number.isFinite(energyKwh) || energyKwh < 0))) {
+      throw new RangeError("Invalid drying conditions");
+    }
+    const feed = inputLeafKg - wetRejectKg;
+    const solidsKg = feed * (1 - leafMoisturePercent / 100);
+    const dried = solidsKg / (1 - targetMoisturePercent / 100);
+    if (dryProductLossKg > dried) throw new RangeError("Loss exceeds dried mass");
+    const releasedKg = dried - dryProductLossKg;
+    return {solidsKg, releasedKg, wetRejectKg, dryProductLossKg,
+      evaporatedKg: feed - dried, energyKwh,
+      kwhPerReleasedKg: energyKwh === null || !releasedKg ? null : energyKwh / releasedKg};
+  }
+
   /**
    * Calculate mass balance across thermodynamic moisture loss and material streams.
    * @param {Object} scenario 

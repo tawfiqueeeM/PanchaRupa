@@ -62,6 +62,7 @@ export class PayrollEngine {
   updateAttendedShifts(empId, shifts) {
     const emp = this.staff.find(e => e.empId === empId);
     if (!emp) return false;
+    if (!Number.isInteger(Number(shifts))) return false;
     const newShifts = Math.max(0, Math.min(31, Number(shifts)));
     if (emp.attendedShifts !== newShifts) {
       emp.attendedShifts = newShifts;

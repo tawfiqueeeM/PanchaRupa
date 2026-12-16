@@ -225,6 +225,7 @@ export class LeafIntakeEngine {
       return { success: false, reason: "BUFFER_BLOCKED" };
     }
 
+    if (!Number.isFinite(stepDelta) || stepDelta <= 0) return { success: false, reason: "INVALID_STEP" };
     this.transferInterlock.progressPercent = Math.min(100, this.transferInterlock.progressPercent + stepDelta);
 
     if (this.transferInterlock.progressPercent >= 100) {
@@ -234,6 +235,8 @@ export class LeafIntakeEngine {
   }
 
   completeTransfer() {
+    if (!this.transferInterlock.commandActive || this.transferInterlock.progressPercent !== 100 ||
+        !this.destinationBuffer.isClear || this.activeLot.disposition !== "ACCEPTED") return false;
     this.transferInterlock.commandActive = false;
     this.transferInterlock.progressPercent = 100;
     this.activeLot.transferStatus = "COMPLETED";

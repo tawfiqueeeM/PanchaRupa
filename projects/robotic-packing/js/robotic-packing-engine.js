@@ -153,6 +153,9 @@ export class RoboticPackingEngine {
   }
 
   completeCarton() {
+    if (this.interrupted || this.counts.bottlesInCurrentCarton !== this.selectedFormat.bottlesPerCarton ||
+        this.cartonSlots.length !== this.selectedFormat.bottlesPerCarton ||
+        !this.cartonSlots.every(slot => slot.filled && slot.bottleId)) return false;
     const cartonId = `CTN-${this.selectedFormat.formatId === "FORMAT_50G" ? "50G" : "100G"}-${String(this.cartonSerial).padStart(3, "0")}`;
     const record = {
       timestamp: new Date().toISOString(),

@@ -108,7 +108,7 @@ export class GreenTeaEngine {
     
     if (isAvailable && this.activeBatch.currentStage === "WAITING_FOR_ROLLER") {
       this.logEvent("Roller resource released! Transitioning waiting batch into Shared Roller.", "ACTION");
-      this.transitionToRoller();
+      this.#transitionToRoller();
     } else if (!isAvailable) {
       this.logEvent(`Roller resource locked: ${this.stations.roller.blockReason}`, "WARN");
     }
@@ -120,7 +120,7 @@ export class GreenTeaEngine {
 
     if (isAvailable && this.activeBatch.currentStage === "WAITING_FOR_DRYER") {
       this.logEvent("Dryer resource released! Transitioning waiting batch into Shared Final Dryer.", "ACTION");
-      this.transitionToDryer();
+      this.#transitionToDryer();
     } else if (!isAvailable) {
       this.logEvent(`Dryer resource locked: ${this.stations.dryer.blockReason}`, "WARN");
     }
@@ -164,7 +164,7 @@ export class GreenTeaEngine {
         this.logEvent(`Heated drum fixation complete for Batch ${this.activeBatch.batchId} (${this.selectedRecipe.drumDurationMin} min). Requesting Roller handoff...`, "INFO");
 
         if (this.stations.roller.isAvailable) {
-          this.transitionToRoller();
+          this.#transitionToRoller();
         } else {
           this.activeBatch.currentStage = "WAITING_FOR_ROLLER";
           this.activeBatch.waitingReason = this.stations.roller.blockReason || "Roller occupied by Golden Tea Batch B-O01";
@@ -174,7 +174,7 @@ export class GreenTeaEngine {
 
       case "WAITING_FOR_ROLLER":
         if (this.stations.roller.isAvailable) {
-          this.transitionToRoller();
+          this.#transitionToRoller();
           return true;
         } else {
           this.logEvent(`Cannot advance: Roller still unavailable. Reason: ${this.activeBatch.waitingReason}`, "WARN");
@@ -189,7 +189,7 @@ export class GreenTeaEngine {
         this.logEvent(`Rolling cycle complete for Batch ${this.activeBatch.batchId} (${this.selectedRecipe.rollerDurationMin} min). Requesting Dryer handoff...`, "INFO");
 
         if (this.stations.dryer.isAvailable) {
-          this.transitionToDryer();
+          this.#transitionToDryer();
         } else {
           this.activeBatch.currentStage = "WAITING_FOR_DRYER";
           this.activeBatch.waitingReason = this.stations.dryer.blockReason || "Dryer reserved for Golden Tea Batch B-O01";
@@ -199,7 +199,7 @@ export class GreenTeaEngine {
 
       case "WAITING_FOR_DRYER":
         if (this.stations.dryer.isAvailable) {
-          this.transitionToDryer();
+          this.#transitionToDryer();
           return true;
         } else {
           this.logEvent(`Cannot advance: Dryer still unavailable. Reason: ${this.activeBatch.waitingReason}`, "WARN");
@@ -211,7 +211,7 @@ export class GreenTeaEngine {
         this.activeBatch.totalElapsedMin += this.selectedRecipe.dryerDurationMin;
         this.stations.dryer.status = "COMPLETE";
         this.stations.dryer.occupiedBy = null;
-        this.completeBatch();
+        this.#finishDrying();
         return true;
 
       case "COMPLETED":
@@ -220,7 +220,7 @@ export class GreenTeaEngine {
     }
   }
 
-  transitionToRoller() {
+  #transitionToRoller() {
     this.activeBatch.currentStage = "ROLLER";
     this.activeBatch.waitingReason = null;
     this.activeBatch.stageElapsedMin = 0;
@@ -229,7 +229,7 @@ export class GreenTeaEngine {
     this.logEvent(`Batch ${this.activeBatch.batchId} entering Shared Roller. Duration: ${this.selectedRecipe.rollerDurationMin} min.`, "ACTION");
   }
 
-  transitionToDryer() {
+  #transitionToDryer() {
     this.activeBatch.currentStage = "DRYER";
     this.activeBatch.waitingReason = null;
     this.activeBatch.stageElapsedMin = 0;
@@ -238,7 +238,10 @@ export class GreenTeaEngine {
     this.logEvent(`Batch ${this.activeBatch.batchId} entering Shared Final Dryer. Duration: ${this.selectedRecipe.dryerDurationMin} min @ ${this.selectedRecipe.dryerTempC}°C.`, "ACTION");
   }
 
-  completeBatch() {
+  // Only the timed DRYER transition can credit production.
+  completeBatch() { return false; }
+
+  #finishDrying() {
     this.activeBatch.currentStage = "COMPLETED";
     this.activeBatch.waitingReason = null;
     this.activeBatch.actualOutputKg = this.activeBatch.expectedOutputKg;

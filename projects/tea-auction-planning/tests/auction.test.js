@@ -72,3 +72,10 @@ test("AuctionEngine - Settlement days timeline tracking", () => {
   assert.equal(s.settlementDays, 14, "Sreemangal settlement must be 14 days");
   assert.equal(c.settlementDays, 21, "Chattogram settlement must be 21 days");
 });
+
+test('No recommendation below the net reserve', () => {
+  const e = new AuctionEngine();
+  e.loadScenario(fixtures.scenarios.find(s=>s.scenarioId==="THREE-CENTRE-BASELINE"));
+  e.updateReservePrice(400);
+  assert.equal(e.evaluateVenues().recommendedVenueId,null);
+});

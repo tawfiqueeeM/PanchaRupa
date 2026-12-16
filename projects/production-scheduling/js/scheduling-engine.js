@@ -286,7 +286,7 @@ export class SchedulingEngine {
   }
 
   timeStrToMin(timeStr) {
-    if (!timeStr) return this.shiftEndMin;
+    if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(timeStr)) throw new RangeError("Expected HH:MM");
     const parts = timeStr.split(":");
     if (parts.length !== 2) return this.shiftEndMin;
     const hh = Number(parts[0]);

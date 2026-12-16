@@ -483,7 +483,7 @@ const hmiState = {
   rRejectedKg: 14.4,
   rAcceptedKg: 435.6,
   rejectSpikeActive: false,
-  warehouseDispatchedKg: 0,
+  dispatchByPolicy: {},
 };
 
 // ISA-18.2 Alarm Registry
@@ -632,6 +632,13 @@ function highlightStCode(raw) {
     .replace(/\b(BOOL|INT|REAL|WORD|TIME|TON)\b/g, '<span class="st-type">$1</span>');
 }
 
+function remainingStock() {
+  const closing = getActivePolicyData()?.meanClosingInventoryKg;
+  if (!snapshotIsLive || factorySnapshot.overallStatus !== 'PASS' ||
+      !Number.isFinite(closing) || closing < 0) return null;
+  return Math.max(0, closing - (hmiState.dispatchByPolicy[activePolicyKey] ?? 0));
+}
+
 function getActivePolicyData() {
   const policies = factorySnapshot.simulation?.policies || {};
   return policies[activePolicyKey] || policies.seasonal_buffer || Object.values(policies)[0];
@@ -671,11 +678,11 @@ function renderHudAnd3D() {
   const dryKg = Number(op.annualFinishedTeaProducedKg ?? 10443.9);
   const dryerUtil = isWinter ? 0.0 : Number(op.averageDryerUtilizationPct ?? 41.4);
   const isBuffer = activePolicyKey.includes('buffer');
-  const stockKg = Math.max(
-    0,
-    (isBuffer ? 400 + Math.round(dryKg * 0.04) : Math.round(dryKg * 0.02)) -
-      hmiState.warehouseDispatchedKg
-  );
+  const available = remainingStock();
+  const stockLabel = available === null ? 'Unavailable' :
+    available.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' kg';
+  const dispatch = document.getElementById('btnWarehouseDispatch');
+  if (dispatch) dispatch.disabled = available === null || available < 10;
 
   const routeSummary = isWinter
     ? 'STANDBY (Winter)'
@@ -722,7 +729,7 @@ function renderHudAnd3D() {
     document.getElementById('inspRejectRate').textContent = `${hmiState.rRejectRatePct.toFixed(1)}% (${hmiState.rRejectedKg.toFixed(1)} kg rej)`;
     document.getElementById('inspPlcState').textContent =
       plcPassed && !hmiState.witherSensorFault ? 'SAFE · INTERLOCK OK' : 'TRIP / FAULT LATCHED';
-    document.getElementById('inspFinishedStock').textContent = `${stockKg.toLocaleString()} kg`;
+    document.getElementById('inspFinishedStock').textContent = `${stockLabel}`;
   }
 
   // Header status pill
@@ -802,7 +809,7 @@ function renderHudAnd3D() {
         sorting: hmiState.rejectSpikeActive
           ? `ALM-502 · ${hmiState.rRejectRatePct.toFixed(1)}% REJECT → RJ-01`
           : `${hmiState.rRejectRatePct.toFixed(1)}% REJECT → RJ-01`,
-        warehouse: `${stockKg.toLocaleString()} kg · 250g POUCHES`,
+        warehouse: `${stockLabel} · 250g POUCHES`,
       },
       isaTagValues: {
         'SC-01': hmiState.intakeQuarantine ? 'HOLD' : `${dailyIntake} kg/d`,
@@ -810,7 +817,7 @@ function renderHudAnd3D() {
         'RL-01': isWinter ? '0.0 bar' : `${hmiState.rollPressureBar.toFixed(1)} bar`,
         'TT-401': `${hmiState.rInletTempDegC.toFixed(1)} °C`,
         'OS-01': `${hmiState.rRejectRatePct.toFixed(1)}% Rej`,
-        'PK-01': `${stockKg.toLocaleString()} kg`,
+        'PK-01': `${stockLabel}`,
       },
     });
   }
@@ -968,7 +975,7 @@ function renderStationPanels() {
         <input id="chkWarehouseBuffer" type="checkbox" ${isBuffer ? 'checked' : ''}>
       </label>
       <div class="hmi-btn-row">
-        <button id="btnWarehouseDispatch" class="hmi-btn hmi-btn-primary" type="button">Dispatch 10 kg Order</button>
+        <button id="btnWarehouseDispatch" class="hmi-btn hmi-btn-primary" type="button">Simulate 10 kg dispatch</button>
       </div>
     `;
     document.getElementById('chkWarehouseBuffer').addEventListener('change', (e) => {
@@ -978,8 +985,11 @@ function renderStationPanels() {
       renderHudAnd3D();
       renderDrawer();
     });
+    document.getElementById('btnWarehouseDispatch').disabled = (remainingStock() ?? 0) < 10;
     document.getElementById('btnWarehouseDispatch').addEventListener('click', () => {
-      hmiState.warehouseDispatchedKg += 10;
+      const available = remainingStock();
+      if (available === null || available < 10) return;
+      hmiState.dispatchByPolicy[activePolicyKey] = (hmiState.dispatchByPolicy[activePolicyKey] ?? 0) + 10;
       renderHudAnd3D();
     });
   }
@@ -1063,7 +1073,7 @@ function renderLivePlcVars() {
   } else if (activeStationId === 'warehouse') {
     stationVars = [
       { k: 'inv_mode', v: activePolicyKey.includes('buffer') ? '"buffer" (400 kg)' : '"standard"' },
-      { k: 'dispatched_session_kg', v: `${hmiState.warehouseDispatchedKg} kg` },
+      { k: 'dispatched_session_kg', v: `${hmiState.dispatchByPolicy[activePolicyKey] ?? 0} kg` },
     ];
   }
 

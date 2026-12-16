@@ -93,6 +93,8 @@ def build_policy_config(policy_name: str, base_overrides: Optional[Dict[str, Any
 
     spec = POLICY_SPECS[policy_name]
     cfg = default_config(experiment_id=f"EXP-EUROSIM-2027-{policy_name.upper()}")
+    # March through February keeps buffer build and winter in one crop year.
+    cfg["startDayOfYear"] = 59
     cfg["staffingPolicy"].update(spec["staffingPolicy"])
     cfg["inventoryPolicy"].update(spec["inventoryPolicy"])
 
@@ -216,6 +218,7 @@ def run_paired_benchmark(
             runs=runs,
         )
         policy_outputs[name] = {
+            "meanClosingInventoryKg": round(sum(r["closingInventoryKg"] for r in runs) / replications, 6),
             "label": POLICY_SPECS[name]["label"],
             "kpis": kpi_schema,
             "confidenceIntervals95": cis,
@@ -241,6 +244,7 @@ def run_paired_benchmark(
     return {
         "benchmarkMetadata": {
             "experimentId": "EXP-EUROSIM-2027-BENCHMARK",
+            "startDayOfYear": cfg["startDayOfYear"],
             "seed": seed,
             "replications": replications,
             "completedAt": datetime.now(timezone.utc).isoformat(),

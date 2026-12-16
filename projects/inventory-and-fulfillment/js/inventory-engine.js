@@ -47,7 +47,7 @@ export class InventoryEngine {
 
       // If order is already reserved in fixture, track on lot
       if (ord.lifecycleState === "RESERVED") {
-        lot.reservedKg = Math.round((lot.reservedKg + ord.allocatedKg) * 10) / 10;
+        lot.reservedKg = Math.round((lot.reservedKg + ord.allocatedKg) * 1000) / 1000;
       }
     });
 
@@ -57,7 +57,9 @@ export class InventoryEngine {
 
   reserveLot(orderId, lotId, allocatedKg, channel = "AUCTION_BULK", customer = "Market Order", format = "Tea Sack", unitCount = 1) {
     const alloc = Number(allocatedKg);
-    if (!Number.isFinite(alloc) || alloc <= 0) {
+    if (this.orders.some(order => order.orderId === orderId)) return { success: false, reason: "DUPLICATE_ORDER" };
+    if (!Number.isSafeInteger(Math.round(alloc * 1000)) || alloc <= 0 ||
+        Math.round(alloc * 1000) / 1000 !== alloc) {
       const reason = `Validation Block: Allocation quantity must be a finite positive number (received ${allocatedKg})`;
       this.exceptions.push({ type: "INVALID_QUANTITY", orderId, lotId, reason });
       this.log(reason, "ALARM");
@@ -77,7 +79,7 @@ export class InventoryEngine {
       return { success: false, reason };
     }
 
-    const availableKg = Math.round((lot.totalKg - lot.reservedKg - lot.dispatchedKg) * 10) / 10;
+    const availableKg = Math.round((lot.totalKg - lot.reservedKg - lot.dispatchedKg) * 1000) / 1000;
     if (alloc > availableKg) {
       const reason = `Over-allocation Block: Requested ${alloc} kg exceeds available unreserved mass (${availableKg} kg) on lot ${lot.lotId}`;
       this.exceptions.push({ type: "EXCESS_ALLOCATION", orderId, lotId, reason });
@@ -85,7 +87,7 @@ export class InventoryEngine {
       return { success: false, reason };
     }
 
-    lot.reservedKg = Math.round((lot.reservedKg + alloc) * 10) / 10;
+    lot.reservedKg = Math.round((lot.reservedKg + alloc) * 1000) / 1000;
     const newOrder = {
       orderId,
       channel,
@@ -118,8 +120,8 @@ export class InventoryEngine {
     }
 
     // Move mass from reserved to dispatched
-    lot.reservedKg = Math.max(0, Math.round((lot.reservedKg - order.allocatedKg) * 10) / 10);
-    lot.dispatchedKg = Math.round((lot.dispatchedKg + order.allocatedKg) * 10) / 10;
+    lot.reservedKg = Math.max(0, Math.round((lot.reservedKg - order.allocatedKg) * 1000) / 1000);
+    lot.dispatchedKg = Math.round((lot.dispatchedKg + order.allocatedKg) * 1000) / 1000;
     order.lifecycleState = "DISPATCHED";
 
     this.log(`DISPATCH CONFIRMED: Order ${order.orderId} (${order.allocatedKg} kg, ${order.format}) shipped from ${order.lotId}`, "ACTION");
@@ -161,7 +163,7 @@ export class InventoryEngine {
       totalStock += l.totalKg;
       totalReserved += l.reservedKg;
       totalDispatched += l.dispatchedKg;
-      const availableKg = Math.max(0, Math.round((l.totalKg - l.reservedKg - l.dispatchedKg) * 10) / 10);
+      const availableKg = Math.max(0, Math.round((l.totalKg - l.reservedKg - l.dispatchedKg) * 1000) / 1000);
       return {
         ...l,
         availableKg
@@ -179,13 +181,13 @@ export class InventoryEngine {
     const isFeasible = this.exceptions.length === 0;
 
     return {
-      totalStockKg: Math.round(totalStock * 10) / 10,
-      totalReservedKg: Math.round(totalReserved * 10) / 10,
-      totalDispatchedKg: Math.round(totalDispatched * 10) / 10,
-      totalAvailableKg: Math.max(0, Math.round((totalStock - totalReserved - totalDispatched) * 10) / 10),
+      totalStockKg: Math.round(totalStock * 1000) / 1000,
+      totalReservedKg: Math.round(totalReserved * 1000) / 1000,
+      totalDispatchedKg: Math.round(totalDispatched * 1000) / 1000,
+      totalAvailableKg: Math.max(0, Math.round((totalStock - totalReserved - totalDispatched) * 1000) / 1000),
       channelBreakdown: {
-        bulkAuctionKg: Math.round(bulkKg * 10) / 10,
-        retailBottlesKg: Math.round(retailKg * 10) / 10
+        bulkAuctionKg: Math.round(bulkKg * 1000) / 1000,
+        retailBottlesKg: Math.round(retailKg * 1000) / 1000
       },
       isFeasible,
       lots: enrichedLots,
