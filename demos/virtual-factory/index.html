@@ -6,7 +6,7 @@
   <title>PanchaRupa 3D Virtual Tea Factory — 6-Room Digital Twin HMI</title>
   <link rel="stylesheet" href="../../shared/css/tokens.css">
   <link rel="stylesheet" href="../../shared/css/demo-tour.css?v=20261206">
-  <link rel="stylesheet" href="style.css?v=20261206">
+  <link rel="stylesheet" href="style.css?v=20261217">
   <script type="importmap">
     {
       "imports": {
@@ -93,7 +93,10 @@
         <span class="panel-eyebrow">OPERATOR HMI · ISA-101</span>
         <strong id="leftPanelTitle">Room 01: Raw Leaf Reception</strong>
       </div>
-      <button id="btnCloseLeftPanel" class="inspector-close" type="button" aria-label="Close operator HMI panel">✕</button>
+      <div class="side-panel-actions">
+        <button class="hud-btn mobile-panel-switch" type="button" aria-controls="rightPlcPanel">Show PLC panel</button>
+        <button id="btnCloseLeftPanel" class="inspector-close" type="button" aria-label="Close operator HMI panel">✕</button>
+      </div>
     </div>
 
     <div class="side-panel-body">
@@ -160,7 +163,10 @@
         <span class="panel-eyebrow">PLC LOGIC &amp; EQUIPMENT SPEC</span>
         <strong id="rightPanelTitle">Hardware &amp; Control Architecture</strong>
       </div>
-      <button id="btnCloseRightPanel" class="inspector-close" type="button" aria-label="Close PLC code panel">✕</button>
+      <div class="side-panel-actions">
+        <button class="hud-btn mobile-panel-switch" type="button" aria-controls="leftHmiPanel">Show Operator panel</button>
+        <button id="btnCloseRightPanel" class="inspector-close" type="button" aria-label="Close PLC code panel">✕</button>
+      </div>
     </div>
 
     <div class="side-panel-body">
@@ -241,6 +247,6 @@
   </aside>
 
   <script type="module" src="factory-3d.js?v=20261206"></script>
-  <script type="module" src="app.js?v=20261206"></script>
+  <script type="module" src="app.js?v=20261217"></script>
 </body>
 </html>

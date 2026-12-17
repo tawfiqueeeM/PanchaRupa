@@ -1158,11 +1158,20 @@ function renderDrawer() {
     .join('');
 }
 
+const phonePanelLayout = window.matchMedia('(max-width: 680px)');
+
+function showRoomPanels(mobilePanel = 'operator') {
+  const isOverview = activeStationId === 'overview';
+  document.getElementById('leftHmiPanel').hidden =
+    isOverview || (phonePanelLayout.matches && mobilePanel !== 'operator');
+  document.getElementById('rightPlcPanel').hidden =
+    isOverview || (phonePanelLayout.matches && mobilePanel !== 'plc');
+}
+
 function selectStation(stationId) {
   activeStationId = stationId;
   const isOverview = stationId === 'overview';
-  document.getElementById('leftHmiPanel').hidden = isOverview;
-  document.getElementById('rightPlcPanel').hidden = isOverview;
+  showRoomPanels();
   document.getElementById('btnExitRoom').hidden = isOverview;
 
   if (!isOverview) {
@@ -1327,6 +1336,15 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll('.mobile-panel-switch').forEach((button) => {
+    button.addEventListener('click', () => {
+      const panelId = button.getAttribute('aria-controls');
+      showRoomPanels(panelId === 'rightPlcPanel' ? 'plc' : 'operator');
+      document.getElementById(panelId).querySelector('.mobile-panel-switch').focus();
+    });
+  });
+  phonePanelLayout.addEventListener('change', () => showRoomPanels());
+
   document.getElementById('btnCloseLeftPanel').addEventListener('click', () => {
     document.getElementById('leftHmiPanel').hidden = true;
   });
@@ -1446,12 +1464,13 @@ function bindEvents() {
   });
 }
 
-function syncTopbarHeight() {
-  const topBar = document.querySelector('.hud-top-bar');
-  if (!topBar) return;
-  const rect = topBar.getBoundingClientRect();
-  if (rect.bottom > 0) {
-    document.documentElement.style.setProperty('--topbar-height', `${Math.ceil(rect.bottom)}px`);
+function syncHudClearance() {
+  const root = document.documentElement;
+  const top = document.querySelector('.hud-top-bar')?.getBoundingClientRect();
+  const dock = document.querySelector('.hud-bottom-bar')?.getBoundingClientRect();
+  if (top?.bottom > 0) root.style.setProperty('--topbar-height', Math.ceil(top.bottom) + 'px');
+  if (dock?.height > 0) {
+    root.style.setProperty('--waypoint-clearance', Math.ceil(window.innerHeight - dock.top + 8) + 'px');
   }
 }
 
@@ -1463,13 +1482,12 @@ async function init() {
   selectStation('overview');
   renderDrawer();
 
-  const topBar = document.querySelector('.hud-top-bar');
-  if (topBar && typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(syncTopbarHeight);
-    ro.observe(topBar);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(syncHudClearance);
+    document.querySelectorAll('.hud-top-bar, .hud-bottom-bar').forEach((bar) => ro.observe(bar));
   }
-  window.addEventListener('resize', syncTopbarHeight);
-  syncTopbarHeight();
+  window.addEventListener('resize', syncHudClearance);
+  syncHudClearance();
 
   try {
     const { createFactory3D, FACTORY_STATIONS, renderTeaLeafSwatch } = await import('./factory-3d.js?v=20261205');
