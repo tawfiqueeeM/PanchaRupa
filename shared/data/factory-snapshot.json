@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-16T21:56:32.318850+00:00",
+  "generatedAt": "2026-12-17T10:35:21.280100+00:00",
   "overallStatus": "PASS",
   "checks": {
     "db": {
       "command": "python db/verify.py",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 0.063,
+      "durationSeconds": 0.068,
       "output": [
         "OK: schema initialized, fixtures seeded, recursive CTE queries and FK/CHECK constraints verified."
       ]
@@ -15,7 +15,7 @@
       "command": "python plc/plc_verify.py",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 0.243,
+      "durationSeconds": 0.149,
       "output": [
         "[PASS] Parsed & validated FB_DryerSafetyControl.st (IEC 61131-3 structure + addresses)",
         "[PASS] Parsed & validated FB_WitheringAirflowControl.st (IEC 61131-3 structure + addresses)",
@@ -31,7 +31,7 @@
       "command": "python sim/policies.py --seed 42 --replications 1000",
       "exitCode": 0,
       "passed": true,
-      "durationSeconds": 148.146
+      "durationSeconds": 80.342
     }
   },
   "simulation": {
@@ -40,7 +40,7 @@
       "startDayOfYear": 59,
       "seed": 42,
       "replications": 1000,
-      "completedAt": "2026-12-16T21:56:32.277115+00:00"
+      "completedAt": "2026-12-17T10:35:21.269862+00:00"
     },
     "policies": {
       "fixed_standard": {
@@ -49,7 +49,7 @@
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-FIXED_STANDARD",
-            "completedAt": "2026-12-16T21:54:37.058265+00:00",
+            "completedAt": "2026-12-17T10:34:20.305865+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
@@ -152,7 +152,7 @@
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-FIXED_BUFFER",
-            "completedAt": "2026-12-16T21:55:09.751977+00:00",
+            "completedAt": "2026-12-17T10:34:42.395944+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
@@ -255,7 +255,7 @@
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-SEASONAL_STANDARD",
-            "completedAt": "2026-12-16T21:55:53.485287+00:00",
+            "completedAt": "2026-12-17T10:35:02.209045+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
@@ -358,7 +358,7 @@
         "kpis": {
           "runSummary": {
             "experimentId": "EXP-EUROSIM-2027-SEASONAL_BUFFER",
-            "completedAt": "2026-12-16T21:56:32.272265+00:00",
+            "completedAt": "2026-12-17T10:35:21.268203+00:00",
             "totalSimulatedDays": 365
           },
           "operationalKpis": {
