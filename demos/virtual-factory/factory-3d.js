@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { isPortraitRoomFrame, roomCameraPose } from './room-camera.js';
 
 export const FACTORY_STATIONS = [
   {
@@ -1330,10 +1331,8 @@ export function createFactory3D({
     }
     const st = FACTORY_STATIONS.find((s) => s.id === stationId);
     if (!st) return;
-    startTween(
-      new THREE.Vector3(st.cameraOffset.x, st.cameraOffset.y, st.cameraOffset.z),
-      new THREE.Vector3(st.lookAtOffset.x, st.lookAtOffset.y, st.lookAtOffset.z)
-    );
+    const {eye, target} = roomCameraPose(st, camera.aspect, camera.fov);
+    startTween(new THREE.Vector3(eye.x, eye.y, eye.z), new THREE.Vector3(target.x, target.y, target.z));
   }
 
   // Raycasting for 3D clicks
@@ -1452,12 +1451,23 @@ export function createFactory3D({
     });
   }
 
+  let framedWidth = width;
   function handleResize() {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
+    const wasPortrait = isPortraitRoomFrame(camera.aspect);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    // Mobile browser bars also trigger resize; don't undo a user's manual zoom on those.
+    const portrait = isPortraitRoomFrame(camera.aspect);
+    if (focusedStationId !== 'overview' &&
+        (wasPortrait !== portrait || (portrait && Math.abs(w - framedWidth) >= 24))) {
+      focusStation(focusedStationId);
+      framedWidth = w;
+    } else if (!portrait || focusedStationId === 'overview') {
+      framedWidth = w;
+    }
   }
   window.addEventListener('resize', handleResize);
 
