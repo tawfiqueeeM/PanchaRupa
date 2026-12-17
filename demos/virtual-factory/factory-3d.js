@@ -1267,11 +1267,13 @@ export function createFactory3D({
 
   // Single High-Contrast Dark Pill Per Room
   const labelEls = new Map();
+  labelsContainer.dataset.factoryView = 'overview';
   FACTORY_STATIONS.forEach((st) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'station-3d-label';
-    el.innerHTML = `<span class="label-name">${st.pillTitle}</span><span class="label-metric" data-station="${st.id}">Ready</span>`;
+    el.innerHTML = `<span class="label-number" aria-hidden="true">${st.shortcut}</span><span class="label-name">${st.pillTitle}</span><span class="label-metric" data-station="${st.id}">Ready</span>`;
+    el.setAttribute('aria-label', st.shortName);
     el.addEventListener('click', () => {
       focusStation(st.id);
       if (onStationSelect) onStationSelect(st.id);
@@ -1293,7 +1295,7 @@ export function createFactory3D({
   let showIsaTags = true;
   let focusedStationId = 'overview';
   const framingZoom = (isOverview) =>
-    isOverview ? Math.min(1.06, camera.aspect / 1.13) : Math.min(1, camera.aspect / 0.62);
+    isOverview ? Math.min(1.06, camera.aspect / 1.22) : Math.min(1, camera.aspect / 0.62);
   camera.zoom = framingZoom(true);
   camera.updateProjectionMatrix();
 
@@ -1329,6 +1331,7 @@ export function createFactory3D({
 
   function focusStation(stationId) {
     focusedStationId = stationId || 'overview';
+    labelsContainer.dataset.factoryView = focusedStationId;
     if (stationId === 'overview') {
       startTween(OVERVIEW_CAMERA.pos, OVERVIEW_CAMERA.target);
       return;
