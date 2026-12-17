@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { addFactoryFinish } from './factory-finish.js?v=20261218';
 
 export const FACTORY_STATIONS = [
   {
@@ -84,8 +85,8 @@ export const FACTORY_STATIONS = [
 
 // Centered front-isometric Overview camera framing all 6 rooms with wide pill separation
 const OVERVIEW_CAMERA = {
-  pos: new THREE.Vector3(-12, 24, 25),
-  target: new THREE.Vector3(0, 0, -1.5),
+  pos: new THREE.Vector3(-12, 25, 29),
+  target: new THREE.Vector3(-0.5, 1.55, 0.6),
 };
 
 // Deterministic PRNG for repeatable procedural leaf textures
@@ -453,7 +454,7 @@ export function createFactory3D({
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 0.96;
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -482,21 +483,15 @@ export function createFactory3D({
   dirLight.shadow.camera.bottom = -20;
   scene.add(dirLight);
 
-  // L-Shaped Two-Tier Floor (60m x 32m), grids, walkway & zero-overlap conveyors
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85, metalness: 0.08 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 32), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  const gridLight = new THREE.GridHelper(60, 60, 0x94a3b8, 0xb8c4d4);
-  gridLight.position.y = 0.008;
-  scene.add(gridLight);
-
-  const gridDark = new THREE.GridHelper(60, 60, 0x334155, 0x243042);
-  gridDark.position.y = 0.008;
-  gridDark.visible = false;
-  scene.add(gridDark);
+  // Seamless studio ground beneath the raised architectural cutaway.
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xeceff2, roughness: 0.96 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xc8c8c1, roughness: 0.72, metalness: 0.05 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.54;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const finish = addFactoryFinish(scene, renderer, floorMat);
 
   const walkwayMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.78 });
   const walkway = new THREE.Mesh(new THREE.BoxGeometry(40, 0.03, 1.4), walkwayMat);
@@ -587,8 +582,8 @@ export function createFactory3D({
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.42 });
 
   // Upper Row Back Wall (z = -10.0, x = -20 to +20 -> width 40.4m)
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(40.4, 4.2, 0.24), wallBackMat);
-  backWall.position.set(0, 2.1, -10.0);
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(40.4, 1.0, 0.24), wallBackMat);
+  backWall.position.set(0, 0.5, -10.0);
   backWall.receiveShadow = true;
   backWall.castShadow = true;
   scene.add(backWall);
@@ -611,10 +606,10 @@ export function createFactory3D({
   upperPartitionXs.forEach((px, idx) => {
     const isOuter = idx === 0 || idx === upperPartitionXs.length - 1;
     const isSolidBetween02and04 = px === -4; // Room 02 and Room 04 have no direct conveyor between them
-    const wallHeight = isOuter ? 2.4 : 2.1;
+    const wallHeight = isOuter ? 1.75 : 1.55;
 
-    const backCol = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.2, 0.32), pillarMat);
-    backCol.position.set(px, 2.1, -10.0);
+    const backCol = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.75, 0.33), pillarMat);
+    backCol.position.set(px, 0.375, -10.0);
     backCol.castShadow = true;
     scene.add(backCol);
 
@@ -673,10 +668,10 @@ export function createFactory3D({
   }
 
   // Machine & Procedural Tea Leaf Materials
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.68, roughness: 0.34 });
-  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.45 });
-  const brushedIronMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.62, roughness: 0.38 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xb48a4e, metalness: 0.72, roughness: 0.3 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xc1c4c4, metalness: 0.73, roughness: 0.31 });
+  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x4e5556, metalness: 0.61, roughness: 0.48 });
+  const brushedIronMat = new THREE.MeshStandardMaterial({ color: 0xa7aeaf, metalness: 0.69, roughness: 0.41 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xb78f60, metalness: 0.76, roughness: 0.29 });
 
   const stageLeafMaterials = {};
   for (const [stageId, roughness] of [
@@ -843,9 +838,13 @@ export function createFactory3D({
     dockPad.position.set(st.x, 0.19, st.z);
     g.add(dockPad);
 
-    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.55, 1.5, 6), steelMat);
+    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.55, 1.5, 12, 1, true), steelMat);
     hopper.position.set(st.x + 1.15, 1.55, st.z);
     g.add(hopper);
+    const hopperLoad = new THREE.Mesh(createLeafClusterGeometry(0.68, 24), stageLeafMaterials.intake);
+    hopperLoad.position.set(st.x + 1.15, 2.10, st.z);
+    hopperLoad.scale.set(1.08, 0.57, 1.08);
+    g.add(hopperLoad);
 
     const scalePost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.9, 0.18), brushedIronMat);
     scalePost.position.set(st.x - 1.9, 1.15, st.z + 1.4);
@@ -1014,8 +1013,9 @@ export function createFactory3D({
   {
     const st = FACTORY_STATIONS[3];
     const g = new THREE.Group();
-    const chamber = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.2, 2.4), darkSlateMat);
-    chamber.position.set(st.x, 1.1, st.z);
+    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.23, 1.23, 5.0, 40), steelMat);
+    chamber.rotation.z = Math.PI / 2;
+    chamber.position.set(st.x, 1.23, st.z);
     g.add(chamber);
 
     const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 2.6, 16), steelMat);
@@ -1292,6 +1292,10 @@ export function createFactory3D({
   const tagEls = new Map();
   let showIsaTags = true;
   let focusedStationId = 'overview';
+  const framingZoom = (isOverview) =>
+    isOverview ? Math.min(1.06, camera.aspect / 1.13) : Math.min(1, camera.aspect / 0.62);
+  camera.zoom = framingZoom(true);
+  camera.updateProjectionMatrix();
 
   ISA_TAGS.forEach((tag) => {
     const el = document.createElement('div');
@@ -1314,6 +1318,7 @@ export function createFactory3D({
   function startTween(destPos, destTarget) {
     tweenState = {
       startPos: camera.position.clone(),
+      startZoom: camera.zoom,
       startTarget: controls.target.clone(),
       endPos: destPos.clone(),
       endTarget: destTarget.clone(),
@@ -1456,6 +1461,7 @@ export function createFactory3D({
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
     camera.aspect = w / h;
+    if (!tweenState) camera.zoom = framingZoom(focusedStationId === 'overview');
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   }
@@ -1651,6 +1657,8 @@ export function createFactory3D({
       const k = easeInOutCubic(u);
       camera.position.lerpVectors(tweenState.startPos, tweenState.endPos, k);
       controls.target.lerpVectors(tweenState.startTarget, tweenState.endTarget, k);
+      camera.zoom = THREE.MathUtils.lerp(tweenState.startZoom, framingZoom(focusedStationId === 'overview'), k);
+      camera.updateProjectionMatrix();
       if (u >= 1) tweenState = null;
     }
 
@@ -1748,6 +1756,8 @@ export function createFactory3D({
 
   function setTheme(mode = 'light') {
     const isDark = mode === 'dark';
+    finish.setTheme(isDark);
+    groundMat.color.setHex(isDark ? 0x111820 : 0xeceff2);
     if (isDark) {
       scene.background.setHex(0x0b1120);
       scene.fog.color.setHex(0x0b1120);
@@ -1764,26 +1774,22 @@ export function createFactory3D({
       wallBackMat.color.setHex(0x172030);
       wallPartitionMat.color.setHex(0x233044);
       wallFrameMat.color.setHex(0x475569);
-      gridLight.visible = false;
-      gridDark.visible = true;
     } else {
       scene.background.setHex(0xe9eef5);
       scene.fog.color.setHex(0xe9eef5);
       scene.fog.density = 0.0075;
       hemi.color.setHex(0xf8fafc);
       hemi.groundColor.setHex(0xcbd5e1);
-      hemi.intensity = 1.25;
+      hemi.intensity = 0.94;
       dirLight.color.setHex(0xffffff);
-      dirLight.intensity = 1.55;
-      floorMat.color.setHex(0xcbd5e1);
+      dirLight.intensity = 1.80;
+      floorMat.color.setHex(0xd2d2cc);
       walkwayMat.color.setHex(0x94a3b8);
       spineBeltMat.color.setHex(0x64748b);
       pillarMat.color.setHex(0x94a3b8);
-      wallBackMat.color.setHex(0xdbe3ee);
-      wallPartitionMat.color.setHex(0xe2e8f0);
+      wallBackMat.color.setHex(0xd6d7d2);
+      wallPartitionMat.color.setHex(0xe0e1db);
       wallFrameMat.color.setHex(0x64748b);
-      gridLight.visible = true;
-      gridDark.visible = false;
     }
   }
 
@@ -1800,6 +1806,7 @@ export function createFactory3D({
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       controls.dispose();
+      finish.dispose();
       renderer.dispose();
     },
   };
