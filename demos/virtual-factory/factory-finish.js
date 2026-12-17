@@ -12,7 +12,7 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
   const studio = new RoomEnvironment();
   const pmrem = new THREE.PMREMGenerator(renderer);
   try {
-    reflections = pmrem.fromScene(studio, 0.055);
+    reflections = pmrem.fromScene(studio, 0.032);
     scene.environment = reflections.texture;
   } finally {
     studio.dispose();
@@ -31,6 +31,54 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
     rubber: new THREE.MeshStandardMaterial({color: 0x232e26, roughness: 0.83}),
     screen: new THREE.MeshStandardMaterial({color: 0x254b4a, emissive: 0x2d8370, emissiveIntensity: 0.55, roughness: 0.32}),
   };
+
+  // Small procedural surface maps (no raster backplate or external art assets).
+  function texture(w, h, draw) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    draw(canvas.getContext('2d'), w, h);
+    const map = new THREE.CanvasTexture(canvas);
+    map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return map;
+  }
+
+  let noise = 801737;
+  function random() {
+    noise = (Math.imul(noise, 1664525) + 1013904223) >>> 0;
+    return noise / 4294967296;
+  }
+  const brushed = texture(256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#999999';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y++) {
+      const tone = 115 + Math.floor(random() * 72);
+      ctx.fillStyle = 'rgb(' + tone + ',' + tone + ',' + tone + ')';
+      ctx.fillRect(0, y, w, 1);
+    }
+    for (let j = 0; j < 1800; j++) {
+      ctx.fillStyle = random() < 0.5 ? 'rgba(24,24,24,.12)' : 'rgba(235,235,235,.10)';
+      ctx.fillRect(Math.floor(random() * w), Math.floor(random() * h), 3 + random() * 40, 1);
+    }
+  });
+  const floorDetail = texture(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#eeece7';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 64) {
+      const shade = 222 + Math.floor(random() * 20);
+      ctx.fillStyle = 'rgb(' + shade + ',' + shade + ',' + (shade - 3) + ')';
+      ctx.fillRect(x + 1, y + 1, 62, 126);
+    }
+    for (let i = 0; i < 5200; i++) {
+      ctx.fillStyle = random() < 0.5 ? 'rgba(70,65,56,.055)' : 'rgba(255,255,255,.15)';
+      ctx.fillRect(random() * w, random() * h, 1.2 + random() * 2, 1.2 + random() * 2);
+    }
+  });
+  floorDetail.colorSpace = THREE.SRGBColorSpace;
+  floorMaterial.map = floorDetail;
+  materials.steel.roughnessMap = brushed;
+  materials.steel.bumpMap = brushed;
+  materials.steel.bumpScale = 0.012;
 
   // Pool repeated structural shapes so the whole cutaway stays lightweight.
   const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -51,52 +99,60 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
     shape(cylinderGeometry, m, x, y, z, radius, length, radius, rx, 0, rz);
 
   // Raised concrete cutaway on two linked slabs, under the existing L-shaped plan.
-  for (const [x, z, w, d] of [[0, -4.22, 41.24, 12.36], [-12, 5.28, 12.6, 6.64]]) {
-    box(materials.plinth, x, -0.28, z, w + 0.28, 0.50, d);
+  for (const [x, z, w, d] of [[0, -4.22, 41.5, 12.36], [-12, 5.28, 12.6, 6.64]]) {
+    box(materials.plinth, x, -0.28, z, w + 0.32, 0.50, d);
     box(floorMaterial, x, -0.035, z, w, 0.066, d);
   }
 
-  // Glazed rear elevation: steel columns, roof edge and shallow open rafters.
+  // High glazed sidewalls and pale I-section frames, without a roof hiding the line.
   for (const x of [-20, -12, -4, 4, 12, 20]) {
-    box(materials.frame, x, 2.68, -10.05, 0.21, 5.36, 0.28);
-    box(materials.frame, x, 5.24, -8.72, 0.19, 0.26, 2.72);
+    box(materials.panel, x, 2.9, -10.09, 0.21, 5.8, 0.32);
+    box(materials.steel, x, 5.68, -8.12, 0.24, 0.23, 4.12);
+    box(materials.panel, x, 5.55, -8.12, 0.14, 0.14, 4.11);
     box(materials.panel, x, 0.11, -10.05, 0.48, 0.22, 0.4);
   }
-  box(materials.frame, 0, 5.26, -10.05, 40.2, 0.28, 0.27);
-  box(materials.frame, 0, 3.11, -10.04, 40.2, 0.15, 0.13);
-  box(materials.frame, 0, 1.07, -10.04, 40.2, 0.13, 0.13);
+  for (const y of [1.62, 3.01, 4.72, 5.64]) box(materials.panel, 0, y, -10.04, 40.4, y > 5 ? 0.27 : 0.10, 0.16);
+  box(materials.panel, 0, 0.80, -10.07, 40.4, 1.55, 0.13);
+  box(materials.panel, 0, 5.16, -10.07, 40.4, 0.72, 0.16);
   for (let x = -19; x <= 19; x += 2) {
-    box(materials.glazing, x, 3.17, -10.08, 1.91, 4.16, 0.034);
-    box(materials.frame, x + 1, 3.17, -10.04, 0.075, 4.16, 0.11);
+    box(materials.glazing, x, 3.17, -10.08, 1.95, 3.1, 0.028);
+    box(materials.frame, x + 1, 3.17, -10.04, 0.06, 3.06, 0.095);
   }
+  for (const x of [-19.97, 19.97]) {
+    box(materials.panel, x, 0.8, -6.77, 0.16, 1.55, 6.65);
+    box(materials.glazing, x, 3.17, -6.77, 0.04, 3.10, 6.6);
+    for (const y of [1.62, 3.01, 4.72, 5.64]) box(materials.panel, x, y, -6.77, 0.15, 0.12, 6.65);
+    for (const z of [-8.28, -6.60, -4.91, -3.45]) box(materials.frame, x, 3.17, z, 0.15, 3.15, 0.085);
+    box(materials.panel, x, 2.9, -3.45, 0.24, 5.8, 0.22);
+  }
+  const stripLight = new THREE.MeshStandardMaterial({color: 0xfff6df, emissive: 0xffe9ba, emissiveIntensity: 1.45, roughness: 0.46});
+  materials.stripLight = stripLight;
+  for (const x of [-16, -8, 0, 8, 16]) box(stripLight, x, 4.94, -9.73, 2.77, 0.067, 0.10);
 
-  // Subtle tree-line daylight behind the glazing; one small shared texture.
-  const daylight = document.createElement('canvas');
-  daylight.width = 1024;
-  daylight.height = 128;
-  const ctx = daylight.getContext('2d');
-  const daylightTex = new THREE.CanvasTexture(daylight);
-  daylightTex.colorSpace = THREE.SRGBColorSpace;
-  const sky = ctx.createLinearGradient(0, 0, 0, 128);
-  sky.addColorStop(0, '#dbe3e6');
-  sky.addColorStop(0.56, '#e6ebe4');
-  sky.addColorStop(1, '#9cae9a');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 1024, 128);
-  ctx.filter = 'blur(4px)';
-  for (const [layer, colour] of [[0, '#adbda7'], [1, '#99ab95'], [2, '#849b83']]) {
-    ctx.fillStyle = colour;
-    for (let i = 0; i < 64; i++) {
-      const x = i * 17.1 - 19;
-      const height = 13 + 10 * (1 + Math.sin(i * 2.38 + layer * 1.3));
+  // Layered, blurred greenery is visible through glazing, not behind the entire scene.
+  const daylightTex = texture(1024, 256, (ctx, w, h) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#dbe5e7');
+    sky.addColorStop(0.47, '#c8d4c0');
+    sky.addColorStop(1, '#758c5e');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    const tones = ['#a5bb86','#91ac73','#79965e','#719053','#688654','#b3c794','#899e6d'];
+    for (let i = 0; i < 560; i++) {
+      const x = random() * (w + 25) - 12;
+      const crown = 76 + 27 * Math.sin(x * 0.012) + 12 * Math.cos(x * 0.041);
+      const y = crown + random() * (h - crown + 26);
+      const r = 3 + random() * 13;
+      ctx.fillStyle = tones[Math.floor(random() * tones.length)];
       ctx.beginPath();
-      ctx.ellipse(x, 95 + 8 * layer, 19, height, 0, 0, 2 * Math.PI);
+      ctx.ellipse(x, y, r, r * 0.76, 0.2, 0, 2 * Math.PI);
       ctx.fill();
     }
-  }
+  });
+  daylightTex.colorSpace = THREE.SRGBColorSpace;
   const exterior = new THREE.Mesh(
-    new THREE.PlaneGeometry(39.98, 4.12),
-    new THREE.MeshBasicMaterial({map: daylightTex, transparent: true, opacity: 0.62, depthWrite: false})
+    new THREE.PlaneGeometry(39.98, 3.10),
+    new THREE.MeshBasicMaterial({map: daylightTex, transparent: true, opacity: 0.87, depthWrite: false})
   );
   exterior.position.set(0, 3.17, -10.26);
   exterior.renderOrder = -2;
@@ -120,6 +176,19 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
   }
   line([[1.2, 4.55, -5.5], [1.2, 4.92, -5.65], [1.2, 4.98, -6.15],
     [1.2, 4.96, -7.87], [1.2, 4.71, -8.31], [1.2, 4.18, -8.65]], 0.25, materials.steel);
+
+  // Larger riser and swept return leg over the dryer, plus a copper manifold.
+  line([[2.1, 1.72, -6.95], [2.1, 4.26, -6.95], [2.1, 4.94, -7.14],
+    [2.1, 5.28, -7.67], [3.34, 5.28, -7.99], [4.40, 5.21, -7.99],
+    [4.78, 4.71, -7.99], [4.78, 3.18, -7.99]], 0.36, materials.steel);
+  line([[-3.16, 0.62, -5.25], [-3.16, 0.62, -4.24], [-2.91, 0.62, -4.08],
+    [0, 0.62, -4.08], [2.9, 0.62, -4.08], [3.11, 0.85, -4.08], [3.11, 2.65, -4.08]], 0.090, materials.copper);
+  line([[-3.25, 2.25, -5.45], [-3.25, 3.11, -5.45], [-2.98, 3.31, -5.45],
+    [0, 3.31, -5.45], [2.98, 3.31, -5.45], [3.25, 3.12, -5.45], [3.25, 2.62, -5.45]], 0.078, materials.copper);
+  for (const x of [-2.7, 2.7]) {
+    box(materials.frame, x, 0.22, -5.5, 0.34, 0.44, 2.36);
+    for (const z of [-6.36, -4.64]) roll(materials.dark, x, 0.45, z, 0.23, 0.31, 0, Math.PI / 2);
+  }
 
   // Conveyor underframes and return rollers. The live paths are not replaced.
   function conveyor(cx, cz, length, axisX) {
@@ -204,21 +273,52 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
   box(materials.dark, 14.2, 1.29, -4.796, 0.89, 0.62, 0.028);
   box(materials.screen, 14.2, 1.29, -4.775, 0.74, 0.48, 0.015);
 
+  // Glass-fronted operator booth on the front apron; sightlines to machinery stay open.
+  const bx = 10.9;
+  const bz = 0.03;
+  const boothGlass = new THREE.MeshStandardMaterial({
+    color: 0xa9c9bf, roughness: 0.12, metalness: 0.04, transparent: true, opacity: 0.24, depthWrite: false,
+  });
+  materials.boothGlass = boothGlass;
+  box(materials.panel, bx, 0.07, bz, 3.65, 0.14, 2.58);
+  box(materials.steel, bx, 2.36, bz, 3.68, 0.135, 2.60);
+  box(boothGlass, bx, 1.21, bz + 1.25, 3.60, 2.19, 0.035);
+  box(boothGlass, bx + 1.8, 1.21, bz, 0.035, 2.19, 2.50);
+  box(materials.panel, bx - 1.79, 1.18, bz, 0.07, 2.16, 2.5);
+  for (const x of [bx - 1.8, bx - 0.60, bx + 0.60, bx + 1.80]) {
+    box(materials.frame, x, 1.22, bz + 1.25, 0.075, 2.23, 0.072);
+  }
+  for (const z of [bz - 1.25, bz, bz + 1.25]) box(materials.frame, bx + 1.8, 1.22, z, 0.07, 2.23, 0.075);
+  box(materials.panel, bx + 0.4, 0.93, bz - 0.47, 2.25, 0.09, 0.82);
+  for (const x of [bx - 0.54, bx + 1.34]) box(materials.frame, x, 0.51, bz - 0.47, 0.11, 0.8, 0.52);
+  for (const x of [bx - 0.25, bx + 0.43, bx + 1.08]) {
+    box(materials.dark, x, 1.31, bz - 0.61, 0.61, 0.39, 0.077);
+    box(materials.screen, x, 1.32, bz - 0.563, 0.53, 0.306, 0.02);
+    box(materials.frame, x, 1.04, bz - 0.58, 0.07, 0.18, 0.12);
+  }
+  box(materials.panel, bx - 2.54, 0.91, bz, 1.26, 1.78, 0.76);
+  box(materials.dark, bx - 2.34, 0.94, bz + 0.392, 0.045, 0.22, 0.05);
+
   for (const {geometry, material, matrices} of batches.values()) {
     const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
     matrices.forEach((mat, i) => mesh.setMatrixAt(i, mat));
-    mesh.castShadow = material !== materials.glazing && material !== floorMaterial;
-    mesh.receiveShadow = material !== materials.glazing;
+    mesh.castShadow = material !== materials.glazing && material !== materials.boothGlass && material !== materials.stripLight && material !== floorMaterial;
+    mesh.receiveShadow = material !== materials.glazing && material !== materials.boothGlass;
     finish.add(mesh);
   }
 
   return {
+    brush(material, strength = 0.012) {
+      material.roughnessMap = brushed;
+      material.bumpMap = brushed;
+      material.bumpScale = strength;
+    },
     setTheme(isDark) {
       scene.environmentIntensity = isDark ? 0.52 : 0.78;
       materials.plinth.color.setHex(isDark ? 0x343b42 : 0xdfe0e1);
       materials.frame.color.setHex(isDark ? 0x687581 : 0x9a9c99);
       materials.glazing.color.setHex(isDark ? 0x4c788b : 0xb4c9c9);
-      exterior.material.opacity = isDark ? 0.30 : 0.72;
+      exterior.material.opacity = isDark ? 0.32 : 0.87;
     },
     dispose() {
       scene.remove(finish);
@@ -231,6 +331,8 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
         else mesh.dispose();
       }
       daylightTex.dispose();
+      brushed.dispose();
+      floorDetail.dispose();
       exterior.material.dispose();
       Object.values(materials).forEach((material) => material.dispose());
     },

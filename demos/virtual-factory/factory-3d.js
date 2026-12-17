@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isPortraitRoomFrame, roomCameraPose } from './room-camera.js';
-import { addFactoryFinish } from './factory-finish.js?v=20261218';
+import { addFactoryFinish } from './factory-finish.js?v=20261218-cutaway';
 
 export const FACTORY_STATIONS = [
   {
@@ -86,8 +86,8 @@ export const FACTORY_STATIONS = [
 
 // Centered front-isometric Overview camera framing all 6 rooms with wide pill separation
 const OVERVIEW_CAMERA = {
-  pos: new THREE.Vector3(-12, 25, 29),
-  target: new THREE.Vector3(-0.5, 1.55, 0.6),
+  pos: new THREE.Vector3(-12.5, 18.7, 32.1),
+  target: new THREE.Vector3(-0.65, 1.82, 0.8),
 };
 
 // Deterministic PRNG for repeatable procedural leaf textures
@@ -674,6 +674,10 @@ export function createFactory3D({
   const brushedIronMat = new THREE.MeshStandardMaterial({ color: 0xa7aeaf, metalness: 0.69, roughness: 0.41 });
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xb78f60, metalness: 0.76, roughness: 0.29 });
 
+  finish.brush(steelMat);
+  finish.brush(brushedIronMat);
+  finish.brush(brassMat, 0.006);
+
   const stageLeafMaterials = {};
   for (const [stageId, roughness] of [
     ['intake', 0.78],
@@ -860,6 +864,36 @@ export function createFactory3D({
     diverterArmB.position.set(st.x, 0.95, st.z + 2.1);
     g.add(diverterArmB);
 
+    // Inclined leaf infeed: leafy carrier, side channels and raised drive frame.
+    const infeed = new THREE.Group();
+    infeed.position.set(st.x - 1.82, 1.28, st.z + 1.46);
+    infeed.rotation.x = 0.35;
+    const infeedRubber = new THREE.MeshStandardMaterial({color: 0x214531, roughness: 0.78});
+    const carrier = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.13, 4.06), infeedRubber);
+    infeed.add(carrier);
+    const leafLayer = new THREE.Mesh(createOrganicLeafBedGeometry(0.88, 3.82, 0.06, 0.095, 13, 31, 28), stageLeafMaterials.intake);
+    leafLayer.position.y = 0.082;
+    infeed.add(leafLayer);
+    for (const x of [-0.57, 0.57]) {
+      const channel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.19, 4.08), steelMat);
+      channel.position.set(x, 0.09, 0);
+      infeed.add(channel);
+    }
+    for (const z of [-1.97, 1.97]) {
+      const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.21, 20), brushedIronMat);
+      roller.rotation.z = Math.PI / 2;
+      roller.position.z = z;
+      infeed.add(roller);
+    }
+    g.add(infeed);
+    for (const [dz, h] of [[-0.11, 1.57], [2.70, 0.73]]) {
+      for (const x of [-2.34, -1.31]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, 0.12), brushedIronMat);
+        leg.position.set(st.x + x, h / 2, st.z + dz);
+        g.add(leg);
+      }
+    }
+
     const wovenMat = new THREE.MeshStandardMaterial({
       map: createWovenBambooTexture(),
       roughness: 0.88,
@@ -1014,9 +1048,15 @@ export function createFactory3D({
   {
     const st = FACTORY_STATIONS[3];
     const g = new THREE.Group();
-    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.23, 1.23, 5.0, 40), steelMat);
+    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 6.05, 48), steelMat);
     chamber.rotation.z = Math.PI / 2;
-    chamber.position.set(st.x, 1.23, st.z);
+    chamber.position.set(st.x, 1.43, st.z);
+    for (const dx of [-2.87, -1.45, 0, 1.45, 2.87]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(1.381, 1.381, 0.077, 36), brushedIronMat);
+      band.rotation.z = Math.PI / 2;
+      band.position.set(st.x + dx, 1.43, st.z);
+      g.add(band);
+    }
     g.add(chamber);
 
     const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 2.6, 16), steelMat);
@@ -1040,8 +1080,8 @@ export function createFactory3D({
         emissiveIntensity: 1.4,
         roughness: 0.3,
       });
-      const coil = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 2.46), coilMat);
-      coil.position.set(st.x + hx, 1.05, st.z);
+      const coil = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.055), coilMat);
+      coil.position.set(st.x + hx, 1.20, st.z + 1.344);
       g.add(coil);
       dryerHeaters.push(coil);
     }
@@ -1790,13 +1830,13 @@ export function createFactory3D({
     } else {
       scene.background.setHex(0xe9eef5);
       scene.fog.color.setHex(0xe9eef5);
-      scene.fog.density = 0.0075;
+      scene.fog.density = 0.0035;
       hemi.color.setHex(0xf8fafc);
       hemi.groundColor.setHex(0xcbd5e1);
       hemi.intensity = 0.94;
       dirLight.color.setHex(0xffffff);
       dirLight.intensity = 1.80;
-      floorMat.color.setHex(0xd2d2cc);
+      floorMat.color.setHex(0xf2f0e9);
       walkwayMat.color.setHex(0x94a3b8);
       spineBeltMat.color.setHex(0x64748b);
       pillarMat.color.setHex(0x94a3b8);

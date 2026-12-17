@@ -1068,24 +1068,26 @@ body {
   }
 }
 
+/* Compact waypoints leave the overview free of large telemetry cards. */
+.labels-overlay[data-factory-view="overview"] .station-3d-label {
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.32);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.labels-overlay[data-factory-view="overview"] .label-number {
+  display: block;
+}
+
+.labels-overlay[data-factory-view="overview"] .label-name,
+.labels-overlay[data-factory-view="overview"] .label-metric {
+  display: none;
+}
+
 @media (max-width: 680px) {
-  .labels-overlay[data-factory-view="overview"] .station-3d-label {
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .labels-overlay[data-factory-view="overview"] .label-number {
-    display: block;
-  }
-
-  .labels-overlay[data-factory-view="overview"] .label-name,
-  .labels-overlay[data-factory-view="overview"] .label-metric {
-    display: none;
-  }
-
   .side-panel-left,
   .side-panel-right {
     left: 12px;
