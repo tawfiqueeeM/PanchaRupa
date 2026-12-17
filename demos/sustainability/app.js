@@ -85,18 +85,27 @@ function renderVariableBalance() {
   const outSec = document.getElementById('varOutKwhPerKg');
   if (!outRel) return;
 
-  const num = (id) => Number(document.getElementById(id).value);
-  const rawEnergy = document.getElementById('varEnergyKwh').value.trim();
-  const energyKwh = rawEnergy === '' ? null : Number(rawEnergy);
+  const readNumber = (id, label, {optional = false, empty = null} = {}) => {
+    const input = document.getElementById(id);
+    if (input.validity.badInput) throw new RangeError(label + ' must be a number.');
+    const value = input.value.trim();
+    if (!value) {
+      if (optional) return empty;
+      throw new RangeError('Enter ' + label.toLowerCase() + '.');
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new RangeError(label + ' must be a number.');
+    return number;
+  };
 
   try {
     const res = SustainabilityEngine.dryingBalance({
-      inputLeafKg: num('varInputLeafKg'),
-      leafMoisturePercent: num('varLeafMoisturePct'),
-      targetMoisturePercent: num('varTargetMoisturePct'),
-      wetRejectKg: num('varWetRejectKg'),
-      dryProductLossKg: num('varDryLossKg'),
-      energyKwh,
+      inputLeafKg: readNumber('varInputLeafKg', 'Input leaf weight'),
+      leafMoisturePercent: readNumber('varLeafMoisturePct', 'Inlet moisture'),
+      targetMoisturePercent: readNumber('varTargetMoisturePct', 'Target moisture'),
+      wetRejectKg: readNumber('varWetRejectKg', 'Wet reject', {optional: true, empty: 0}),
+      dryProductLossKg: readNumber('varDryLossKg', 'Dry product loss', {optional: true, empty: 0}),
+      energyKwh: readNumber('varEnergyKwh', 'Measured energy', {optional: true}),
     });
     errEl.style.display = 'none';
     errEl.textContent = '';

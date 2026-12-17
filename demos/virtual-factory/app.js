@@ -1,5 +1,7 @@
 import { initDemoTour } from '../../shared/js/demo-tour.js?v=20261206';
 
+import { warehouseRemainingStock } from './warehouse-stock.js';
+
 const DEFAULT_STATIONS = [
   { id: 'intake', name: '1. Raw Leaf Reception & Diverter', shortName: 'Room 01: Intake' },
   { id: 'withering', name: '2. Climate-Controlled Withering Hall', shortName: 'Room 02: Withering' },
@@ -633,10 +635,8 @@ function highlightStCode(raw) {
 }
 
 function remainingStock() {
-  const closing = getActivePolicyData()?.meanClosingInventoryKg;
-  if (!snapshotIsLive || factorySnapshot.overallStatus !== 'PASS' ||
-      !Number.isFinite(closing) || closing < 0) return null;
-  return Math.max(0, closing - (hmiState.dispatchByPolicy[activePolicyKey] ?? 0));
+  return warehouseRemainingStock(factorySnapshot, snapshotIsLive, activePolicyKey,
+    hmiState.dispatchByPolicy[activePolicyKey] ?? 0);
 }
 
 function getActivePolicyData() {

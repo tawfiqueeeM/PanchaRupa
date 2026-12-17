@@ -50,14 +50,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         qtySlider.value = scen.lot.quantityKg;
         reserveSlider.value = scen.lot.reservePriceBdt;
 
-        const p = scen.venues.find(v => v.venueId === "PANCHAGARH");
-        const s = scen.venues.find(v => v.venueId === "SREEMANGAL");
-        const c = scen.venues.find(v => v.venueId === "CHATTOGRAM");
-
-        if (p) panchagarhPriceSlider.value = p.expectedHammerPriceBdt;
-        if (s) sreemangalPriceSlider.value = s.expectedHammerPriceBdt;
-        if (c) chattogramPriceSlider.value = c.expectedHammerPriceBdt;
-
         updateUI();
         return;
       }
@@ -84,9 +76,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const panchagarh = analysis.venues.find(v => v.venueId === "PANCHAGARH");
-    if (panchagarh) {
-      kpiLocalNet.textContent = `BDT ${panchagarh.netRealizationPerKg.toFixed(2)}`;
-    }
+    kpiLocalNet.textContent = panchagarh
+      ? "BDT " + panchagarh.netRealizationPerKg.toFixed(2)
+      : "—";
 
     const ctg = analysis.venues.find(v => v.venueId === "CHATTOGRAM");
     if (ctg && ctg.breakEvenHammerPrice > 0) {
@@ -100,10 +92,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     qtyVal.textContent = `${lot.quantityKg.toLocaleString()} kg`;
     reserveVal.textContent = `BDT ${lot.reservePriceBdt.toFixed(1)} / kg`;
 
-    if (panchagarh) panchagarhPriceVal.textContent = `${panchagarh.expectedHammerPriceBdt.toFixed(1)} Tk`;
-    const sreemangal = analysis.venues.find(v => v.venueId === "SREEMANGAL");
-    if (sreemangal) sreemangalPriceVal.textContent = `${sreemangal.expectedHammerPriceBdt.toFixed(1)} Tk`;
-    if (ctg) chattogramPriceVal.textContent = `${ctg.expectedHammerPriceBdt.toFixed(1)} Tk`;
+    const syncVenueBid = (venue, slider, label) => {
+      slider.disabled = !venue;
+      label.textContent = venue ? venue.expectedHammerPriceBdt.toFixed(1) + " Tk" : "—";
+      if (venue) slider.value = venue.expectedHammerPriceBdt;
+    };
+    syncVenueBid(panchagarh, panchagarhPriceSlider, panchagarhPriceVal);
+    syncVenueBid(analysis.venues.find(v => v.venueId === "SREEMANGAL"), sreemangalPriceSlider, sreemangalPriceVal);
+    syncVenueBid(ctg, chattogramPriceSlider, chattogramPriceVal);
 
     // 2. Render Venues Table
     renderTable(analysis);
