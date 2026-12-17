@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { isPortraitRoomFrame, roomCameraPose } from './room-camera.js';
-import { addFactoryFinish } from './factory-finish.js?v=20261218-cutaway';
+import { addFactoryFinish } from './factory-finish.js?v=20261218-dryer';
+import { createDetailedDryer } from './dryer-detail.js';
 
 export const FACTORY_STATIONS = [
   {
@@ -1048,20 +1049,10 @@ export function createFactory3D({
   {
     const st = FACTORY_STATIONS[3];
     const g = new THREE.Group();
-    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 6.05, 48), steelMat);
-    chamber.rotation.z = Math.PI / 2;
-    chamber.position.set(st.x, 1.43, st.z);
-    for (const dx of [-2.87, -1.45, 0, 1.45, 2.87]) {
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(1.381, 1.381, 0.077, 36), brushedIronMat);
-      band.rotation.z = Math.PI / 2;
-      band.position.set(st.x + dx, 1.43, st.z);
-      g.add(band);
-    }
-    g.add(chamber);
-
-    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 2.6, 16), steelMat);
-    stack.position.set(st.x + 1.2, 3.3, st.z);
-    g.add(stack);
+    const detailed = createDetailedDryer({brush: finish.brush});
+    detailed.group.position.set(st.x, 0, st.z);
+    g.add(detailed.group);
+    dryerHeaters.push(...detailed.heaters);
 
     const chute = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.85), steelMat);
     chute.rotation.z = -0.32;
@@ -1072,24 +1063,6 @@ export function createFactory3D({
     const driedBed = new THREE.Mesh(driedBedGeo, stageLeafMaterials.dryer);
     driedBed.position.set(st.x + 2.85, 0.94, st.z);
     g.add(driedBed);
-
-    for (let hx = -1.4; hx <= 1.4; hx += 0.7) {
-      const coilMat = new THREE.MeshStandardMaterial({
-        color: 0xf97316,
-        emissive: 0xea580c,
-        emissiveIntensity: 1.4,
-        roughness: 0.3,
-      });
-      const coil = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.055), coilMat);
-      coil.position.set(st.x + hx, 1.20, st.z + 1.344);
-      g.add(coil);
-      dryerHeaters.push(coil);
-    }
-
-    const dryerGlow = new THREE.PointLight(0xf97316, 2.2, 9);
-    dryerGlow.position.set(st.x, 1.4, st.z + 1.8);
-    g.add(dryerGlow);
-    dryerHeaters.push(dryerGlow);
 
     scene.add(g);
     makeHotspot(st);

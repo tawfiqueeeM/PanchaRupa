@@ -181,14 +181,6 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
   line([[2.1, 1.72, -6.95], [2.1, 4.26, -6.95], [2.1, 4.94, -7.14],
     [2.1, 5.28, -7.67], [3.34, 5.28, -7.99], [4.40, 5.21, -7.99],
     [4.78, 4.71, -7.99], [4.78, 3.18, -7.99]], 0.36, materials.steel);
-  line([[-3.16, 0.62, -5.25], [-3.16, 0.62, -4.24], [-2.91, 0.62, -4.08],
-    [0, 0.62, -4.08], [2.9, 0.62, -4.08], [3.11, 0.85, -4.08], [3.11, 2.65, -4.08]], 0.090, materials.copper);
-  line([[-3.25, 2.25, -5.45], [-3.25, 3.11, -5.45], [-2.98, 3.31, -5.45],
-    [0, 3.31, -5.45], [2.98, 3.31, -5.45], [3.25, 3.12, -5.45], [3.25, 2.62, -5.45]], 0.078, materials.copper);
-  for (const x of [-2.7, 2.7]) {
-    box(materials.frame, x, 0.22, -5.5, 0.34, 0.44, 2.36);
-    for (const z of [-6.36, -4.64]) roll(materials.dark, x, 0.45, z, 0.23, 0.31, 0, Math.PI / 2);
-  }
 
   // Conveyor underframes and return rollers. The live paths are not replaced.
   function conveyor(cx, cz, length, axisX) {
@@ -255,10 +247,6 @@ export function addFactoryFinish(scene, renderer, floorMaterial) {
     roll(materials.steel, x, 2.34, 3.75, 0.66, 0.07);
     roll(materials.dark, x, 2.4, 3.75, 0.21, 0.095);
     box(materials.dark, x, 0.57, 4.53, 1.1, 0.45, 0.19);
-  }
-  // Dryer flange rings; their position follows the existing static shell.
-  for (const x of [-2.41, -1.77, 1.77, 2.41]) {
-    roll(materials.steel, x, 1.23, -5.5, 1.265, 0.082, 0, Math.PI / 2);
   }
   // Sorter inspection door seams and product/reject chutes.
   box(materials.dark, 9.05, 1.21, -4.79, 1.18, 0.9, 0.03);
