@@ -191,9 +191,22 @@ def test_stochastic_cross_replication_variance() -> None:
             )
 
 
+def test_crop_year_stock() -> None:
+    cfg = build_policy_config("fixed_buffer")
+    assert cfg["startDayOfYear"] == 59
+    r = TeaFactoryDES(cfg).run(seed=42, include_traces=True)
+    trace = r["_diagnostics"]
+    assert trace["dailyFreshLeafLog"][0] > 0
+    assert trace["dailyFreshLeafLog"][-59:] == [0.0] * 59
+    assert r["closingInventoryKg"] == trace["dailyInventoryLog"][-1]
+    assert math.isclose(r["closingInventoryKg"] + trace["totalOrdersFulfilledKg"],
+                        r["operationalKpis"]["annualFinishedTeaProducedKg"], abs_tol=1e-5)
+
+
 def _run_all_tests() -> int:
     tests = [
         test_mass_conservation,
+        test_crop_year_stock,
         test_zero_fresh_leaf_jan_feb_dormancy,
         test_deterministic_seed_reproducibility,
         test_kpi_schema_compliance,

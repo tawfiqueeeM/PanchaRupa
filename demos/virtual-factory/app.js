@@ -1,5 +1,7 @@
 import { initDemoTour } from '../../shared/js/demo-tour.js?v=20261206';
 
+import { warehouseRemainingStock } from './warehouse-stock.js';
+
 const DEFAULT_STATIONS = [
   { id: 'intake', name: '1. Raw Leaf Reception & Diverter', shortName: 'Room 01: Intake' },
   { id: 'withering', name: '2. Climate-Controlled Withering Hall', shortName: 'Room 02: Withering' },
@@ -483,7 +485,7 @@ const hmiState = {
   rRejectedKg: 14.4,
   rAcceptedKg: 435.6,
   rejectSpikeActive: false,
-  warehouseDispatchedKg: 0,
+  dispatchByPolicy: {},
 };
 
 // ISA-18.2 Alarm Registry
@@ -632,6 +634,11 @@ function highlightStCode(raw) {
     .replace(/\b(BOOL|INT|REAL|WORD|TIME|TON)\b/g, '<span class="st-type">$1</span>');
 }
 
+function remainingStock() {
+  return warehouseRemainingStock(factorySnapshot, snapshotIsLive, activePolicyKey,
+    hmiState.dispatchByPolicy[activePolicyKey] ?? 0);
+}
+
 function getActivePolicyData() {
   const policies = factorySnapshot.simulation?.policies || {};
   return policies[activePolicyKey] || policies.seasonal_buffer || Object.values(policies)[0];
@@ -671,11 +678,11 @@ function renderHudAnd3D() {
   const dryKg = Number(op.annualFinishedTeaProducedKg ?? 10443.9);
   const dryerUtil = isWinter ? 0.0 : Number(op.averageDryerUtilizationPct ?? 41.4);
   const isBuffer = activePolicyKey.includes('buffer');
-  const stockKg = Math.max(
-    0,
-    (isBuffer ? 400 + Math.round(dryKg * 0.04) : Math.round(dryKg * 0.02)) -
-      hmiState.warehouseDispatchedKg
-  );
+  const available = remainingStock();
+  const stockLabel = available === null ? 'Unavailable' :
+    available.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' kg';
+  const dispatch = document.getElementById('btnWarehouseDispatch');
+  if (dispatch) dispatch.disabled = available === null || available < 10;
 
   const routeSummary = isWinter
     ? 'STANDBY (Winter)'
@@ -722,7 +729,7 @@ function renderHudAnd3D() {
     document.getElementById('inspRejectRate').textContent = `${hmiState.rRejectRatePct.toFixed(1)}% (${hmiState.rRejectedKg.toFixed(1)} kg rej)`;
     document.getElementById('inspPlcState').textContent =
       plcPassed && !hmiState.witherSensorFault ? 'SAFE · INTERLOCK OK' : 'TRIP / FAULT LATCHED';
-    document.getElementById('inspFinishedStock').textContent = `${stockKg.toLocaleString()} kg`;
+    document.getElementById('inspFinishedStock').textContent = `${stockLabel}`;
   }
 
   // Header status pill
@@ -802,7 +809,7 @@ function renderHudAnd3D() {
         sorting: hmiState.rejectSpikeActive
           ? `ALM-502 · ${hmiState.rRejectRatePct.toFixed(1)}% REJECT → RJ-01`
           : `${hmiState.rRejectRatePct.toFixed(1)}% REJECT → RJ-01`,
-        warehouse: `${stockKg.toLocaleString()} kg · 250g POUCHES`,
+        warehouse: `${stockLabel} · 250g POUCHES`,
       },
       isaTagValues: {
         'SC-01': hmiState.intakeQuarantine ? 'HOLD' : `${dailyIntake} kg/d`,
@@ -810,7 +817,7 @@ function renderHudAnd3D() {
         'RL-01': isWinter ? '0.0 bar' : `${hmiState.rollPressureBar.toFixed(1)} bar`,
         'TT-401': `${hmiState.rInletTempDegC.toFixed(1)} °C`,
         'OS-01': `${hmiState.rRejectRatePct.toFixed(1)}% Rej`,
-        'PK-01': `${stockKg.toLocaleString()} kg`,
+        'PK-01': `${stockLabel}`,
       },
     });
   }
@@ -968,7 +975,7 @@ function renderStationPanels() {
         <input id="chkWarehouseBuffer" type="checkbox" ${isBuffer ? 'checked' : ''}>
       </label>
       <div class="hmi-btn-row">
-        <button id="btnWarehouseDispatch" class="hmi-btn hmi-btn-primary" type="button">Dispatch 10 kg Order</button>
+        <button id="btnWarehouseDispatch" class="hmi-btn hmi-btn-primary" type="button">Simulate 10 kg dispatch</button>
       </div>
     `;
     document.getElementById('chkWarehouseBuffer').addEventListener('change', (e) => {
@@ -978,8 +985,11 @@ function renderStationPanels() {
       renderHudAnd3D();
       renderDrawer();
     });
+    document.getElementById('btnWarehouseDispatch').disabled = (remainingStock() ?? 0) < 10;
     document.getElementById('btnWarehouseDispatch').addEventListener('click', () => {
-      hmiState.warehouseDispatchedKg += 10;
+      const available = remainingStock();
+      if (available === null || available < 10) return;
+      hmiState.dispatchByPolicy[activePolicyKey] = (hmiState.dispatchByPolicy[activePolicyKey] ?? 0) + 10;
       renderHudAnd3D();
     });
   }
@@ -1063,7 +1073,7 @@ function renderLivePlcVars() {
   } else if (activeStationId === 'warehouse') {
     stationVars = [
       { k: 'inv_mode', v: activePolicyKey.includes('buffer') ? '"buffer" (400 kg)' : '"standard"' },
-      { k: 'dispatched_session_kg', v: `${hmiState.warehouseDispatchedKg} kg` },
+      { k: 'dispatched_session_kg', v: `${hmiState.dispatchByPolicy[activePolicyKey] ?? 0} kg` },
     ];
   }
 
@@ -1148,11 +1158,20 @@ function renderDrawer() {
     .join('');
 }
 
+const phonePanelLayout = window.matchMedia('(max-width: 680px)');
+
+function showRoomPanels(mobilePanel = 'operator') {
+  const isOverview = activeStationId === 'overview';
+  document.getElementById('leftHmiPanel').hidden =
+    isOverview || (phonePanelLayout.matches && mobilePanel !== 'operator');
+  document.getElementById('rightPlcPanel').hidden =
+    isOverview || (phonePanelLayout.matches && mobilePanel !== 'plc');
+}
+
 function selectStation(stationId) {
   activeStationId = stationId;
   const isOverview = stationId === 'overview';
-  document.getElementById('leftHmiPanel').hidden = isOverview;
-  document.getElementById('rightPlcPanel').hidden = isOverview;
+  showRoomPanels();
   document.getElementById('btnExitRoom').hidden = isOverview;
 
   if (!isOverview) {
@@ -1317,6 +1336,15 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll('.mobile-panel-switch').forEach((button) => {
+    button.addEventListener('click', () => {
+      const panelId = button.getAttribute('aria-controls');
+      showRoomPanels(panelId === 'rightPlcPanel' ? 'plc' : 'operator');
+      document.getElementById(panelId).querySelector('.mobile-panel-switch').focus();
+    });
+  });
+  phonePanelLayout.addEventListener('change', () => showRoomPanels());
+
   document.getElementById('btnCloseLeftPanel').addEventListener('click', () => {
     document.getElementById('leftHmiPanel').hidden = true;
   });
@@ -1436,12 +1464,13 @@ function bindEvents() {
   });
 }
 
-function syncTopbarHeight() {
-  const topBar = document.querySelector('.hud-top-bar');
-  if (!topBar) return;
-  const rect = topBar.getBoundingClientRect();
-  if (rect.bottom > 0) {
-    document.documentElement.style.setProperty('--topbar-height', `${Math.ceil(rect.bottom)}px`);
+function syncHudClearance() {
+  const root = document.documentElement;
+  const top = document.querySelector('.hud-top-bar')?.getBoundingClientRect();
+  const dock = document.querySelector('.hud-bottom-bar')?.getBoundingClientRect();
+  if (top?.bottom > 0) root.style.setProperty('--topbar-height', Math.ceil(top.bottom) + 'px');
+  if (dock?.height > 0) {
+    root.style.setProperty('--waypoint-clearance', Math.ceil(window.innerHeight - dock.top + 8) + 'px');
   }
 }
 
@@ -1453,13 +1482,12 @@ async function init() {
   selectStation('overview');
   renderDrawer();
 
-  const topBar = document.querySelector('.hud-top-bar');
-  if (topBar && typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(syncTopbarHeight);
-    ro.observe(topBar);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(syncHudClearance);
+    document.querySelectorAll('.hud-top-bar, .hud-bottom-bar').forEach((bar) => ro.observe(bar));
   }
-  window.addEventListener('resize', syncTopbarHeight);
-  syncTopbarHeight();
+  window.addEventListener('resize', syncHudClearance);
+  syncHudClearance();
 
   try {
     const { createFactory3D, FACTORY_STATIONS, renderTeaLeafSwatch } = await import('./factory-3d.js?v=20261205');

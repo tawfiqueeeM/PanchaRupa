@@ -120,7 +120,7 @@ export class GoldenTeaEngine {
 
       if (this.activeBatch.currentStage === "WAITING_FOR_DRYER") {
         this.logEvent("Dryer freed! Advancing waiting Golden Tea batch into Shared Dryer", "ACTION");
-        this.transitionToDryer();
+        this.#transitionToDryer();
       }
       return { success: true };
     }
@@ -177,7 +177,7 @@ export class GoldenTeaEngine {
         this.logEvent(`Oxidation complete (${this.selectedProfile.oxidationMin}m). Requesting Shared Dryer reservation...`, "INFO");
 
         if (this.sharedDryer.state === "FREE") {
-          this.transitionToDryer();
+          this.#transitionToDryer();
           return true;
         } else {
           this.activeBatch.currentStage = "WAITING_FOR_DRYER";
@@ -188,7 +188,7 @@ export class GoldenTeaEngine {
 
       case "WAITING_FOR_DRYER":
         if (this.sharedDryer.state === "FREE") {
-          this.transitionToDryer();
+          this.#transitionToDryer();
           return true;
         } else {
           this.logEvent(`Cannot advance: Dryer still occupied by ${this.sharedDryer.ownerBatchId}`, "WARN");
@@ -198,7 +198,7 @@ export class GoldenTeaEngine {
       case "DRYER":
         // Drying finishes (60m) -> Output completion
         this.activeBatch.totalElapsedMin += this.sharedDryer.durationMin;
-        this.completeBatch();
+        this.#finishDrying();
         return true;
 
       case "COMPLETED":
@@ -207,7 +207,7 @@ export class GoldenTeaEngine {
     }
   }
 
-  transitionToDryer() {
+  #transitionToDryer() {
     this.sharedDryer.state = "BUSY_GOLDEN";
     this.sharedDryer.ownerBatchId = this.activeBatch.batchId;
     this.activeBatch.currentStage = "DRYER";
@@ -215,7 +215,10 @@ export class GoldenTeaEngine {
     this.logEvent(`Batch ${this.activeBatch.batchId} RESERVED & OCCUPIED Shared Dryer (60 min @ 95°C). Green tea locked out.`, "ACTION");
   }
 
-  completeBatch() {
+  // Only the timed DRYER transition can credit production.
+  completeBatch() { return false; }
+
+  #finishDrying() {
     this.sharedDryer.state = "FREE";
     this.sharedDryer.ownerBatchId = null;
     this.activeBatch.currentStage = "COMPLETED";

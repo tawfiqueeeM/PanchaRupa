@@ -412,7 +412,8 @@ class TeaFactoryDES:
 
         def daily_controller() -> Generator[Any, Any, None]:
             for day in range(horizon_days):
-                month = day_to_month(day)
+                calendar_day = (day + self.config.get("startDayOfYear", 0)) % 365
+                month = day_to_month(calendar_day)
                 in_winter = month in WINTER_WINDOW_MONTHS
 
                 # 1. Fresh leaf arrival & batch scheduling
@@ -461,8 +462,8 @@ class TeaFactoryDES:
 
                 if not in_winter and inv_mode == "buffer" and buffer_target > 0.0:
                     # Reserve inventory above safety stock to hit buffer_target by Oct 31
-                    # Glidepath rises linearly from Sep 1 (day 243) to Oct 31 (day 304)
-                    day_in_year = day % 365
+                    # Glidepath rises linearly from Aug 1 (day 212) to Nov 1 (day 304)
+                    day_in_year = calendar_day
                     if day_in_year >= 212:  # Aug-Oct buffer build window
                         progress = min(1.0, (day_in_year - 212) / 92.0)
                         reserved = max(safety_stock, buffer_target * progress)
@@ -555,6 +556,7 @@ class TeaFactoryDES:
             },
         }
 
+        result["closingInventoryKg"] = state.finished_goods_kg
         if include_traces:
             result["_diagnostics"] = {
                 "freshLeafIntakeKg": state.fresh_leaf_intake_kg,

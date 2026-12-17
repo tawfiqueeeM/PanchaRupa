@@ -131,6 +131,14 @@ export class DryerEngine {
   }
 
   stepTime(dtMin = 1.0) {
+    if (!Number.isFinite(dtMin) || dtMin <= 0 || dtMin > 1440) throw new RangeError("Expected (0,1440] minutes");
+    // Re-evaluate controller and interlocks at least once per simulated minute.
+    for (let remaining = dtMin; remaining > 0; remaining -= 1) {
+      this.#advance(Math.min(1, remaining));
+    }
+  }
+
+  #advance(dtMin) {
     if (this.batchActive && !this.batchComplete) {
       const isHeatingAndProof = this.heatEnabled && this.fanProof && !this.alarmLatched;
       if (isHeatingAndProof) {
@@ -157,12 +165,12 @@ export class DryerEngine {
       this.heatCommandPercent = Math.max(0, Math.min(100, Math.round((err * 5.0) * 10) / 10));
       // First order thermal response towards equilibrium
       const targetEq = this.ambientTempC + (this.heatCommandPercent / 100.0) * (this.setpointC + 10 - this.ambientTempC);
-      const dT = (targetEq - this.measuredTempC) * 0.15 * dtMin;
+      const dT = (targetEq - this.measuredTempC) * -Math.expm1(-0.15 * dtMin);
       this.measuredTempC = Math.round((this.measuredTempC + dT) * 10) / 10;
     } else {
       // Natural convective cooling
       this.heatCommandPercent = 0.0;
-      const coolingRate = 0.08 * dtMin;
+      const coolingRate = -Math.expm1(-0.08 * dtMin);
       this.measuredTempC = Math.max(this.ambientTempC, Math.round((this.measuredTempC - (this.measuredTempC - this.ambientTempC) * coolingRate) * 10) / 10);
     }
 

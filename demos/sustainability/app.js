@@ -33,10 +33,20 @@ function bindEvents() {
     }
   });
 
+  bindVariableBalanceControls();
+  renderVariableBalance();
+
   document.getElementById('btnReset').addEventListener('click', () => {
     scenarioSelect.value = 'case_nominal_production';
     activeScenario = scenarios[0];
     document.getElementById('pairedReplaySection').style.display = 'none';
+    document.getElementById('varInputLeafKg').value = '200';
+    document.getElementById('varLeafMoisturePct').value = '78';
+    document.getElementById('varTargetMoisturePct').value = '3';
+    document.getElementById('varWetRejectKg').value = '0';
+    document.getElementById('varDryLossKg').value = '0';
+    document.getElementById('varEnergyKwh').value = '';
+    renderVariableBalance();
     render();
   });
 
@@ -51,6 +61,67 @@ function bindEvents() {
     const jsonContent = JSON.stringify(currentAnalysis, null, 2);
     downloadFile(jsonContent, `sustainability_${currentAnalysis.scenarioId}.json`, 'application/json');
   });
+}
+
+function bindVariableBalanceControls() {
+  const ids = [
+    'varInputLeafKg',
+    'varLeafMoisturePct',
+    'varTargetMoisturePct',
+    'varWetRejectKg',
+    'varDryLossKg',
+    'varEnergyKwh',
+  ];
+  ids.forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', renderVariableBalance);
+  });
+}
+
+function renderVariableBalance() {
+  const errEl = document.getElementById('varBalanceError');
+  const outRel = document.getElementById('varOutReleasedKg');
+  const outEvap = document.getElementById('varOutEvaporatedKg');
+  const outSolids = document.getElementById('varOutSolidsKg');
+  const outSec = document.getElementById('varOutKwhPerKg');
+  if (!outRel) return;
+
+  const readNumber = (id, label, {optional = false, empty = null} = {}) => {
+    const input = document.getElementById(id);
+    if (input.validity.badInput) throw new RangeError(label + ' must be a number.');
+    const value = input.value.trim();
+    if (!value) {
+      if (optional) return empty;
+      throw new RangeError('Enter ' + label.toLowerCase() + '.');
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new RangeError(label + ' must be a number.');
+    return number;
+  };
+
+  try {
+    const res = SustainabilityEngine.dryingBalance({
+      inputLeafKg: readNumber('varInputLeafKg', 'Input leaf weight'),
+      leafMoisturePercent: readNumber('varLeafMoisturePct', 'Inlet moisture'),
+      targetMoisturePercent: readNumber('varTargetMoisturePct', 'Target moisture'),
+      wetRejectKg: readNumber('varWetRejectKg', 'Wet reject', {optional: true, empty: 0}),
+      dryProductLossKg: readNumber('varDryLossKg', 'Dry product loss', {optional: true, empty: 0}),
+      energyKwh: readNumber('varEnergyKwh', 'Measured energy', {optional: true}),
+    });
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    outRel.textContent = `${res.releasedKg.toFixed(3)} kg`;
+    outEvap.textContent = `${res.evaporatedKg.toFixed(3)} kg`;
+    outSolids.textContent = `${res.solidsKg.toFixed(3)} kg`;
+    outSec.textContent =
+      res.kwhPerReleasedKg === null ? 'Unavailable' : `${res.kwhPerReleasedKg.toFixed(3)} kWh/kg`;
+  } catch (err) {
+    errEl.textContent = err instanceof RangeError ? err.message : 'Invalid drying parameters';
+    errEl.style.display = 'block';
+    outRel.textContent = 'Unavailable';
+    outEvap.textContent = 'Unavailable';
+    outSolids.textContent = 'Unavailable';
+    outSec.textContent = 'Unavailable';
+  }
 }
 
 function render() {

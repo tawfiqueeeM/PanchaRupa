@@ -58,7 +58,9 @@ export class ProcurementEngine {
   updateDeliveryTime(productId, arrivalHour) {
     const prod = this.products.find(p => p.productId === productId);
     if (!prod) return false;
-    prod.estimatedArrivalHour = Number(arrivalHour);
+    const hour = Number(arrivalHour);
+    if (!Number.isFinite(hour) || hour < 0 || hour >= 24) return false;
+    prod.estimatedArrivalHour = hour;
     this.mrpResults = this.calculateMRP();
     this.log(`Updated ${prod.productName} estimated arrival slot to ${prod.estimatedArrivalHour}:00`, "ACTION");
     return true;

@@ -159,7 +159,9 @@ export class GradingEngine {
   setBinOccupancy(binId, currentKg) {
     const bin = this.bins.find(b => b.binId === binId);
     if (bin) {
-      bin.currentOccupancyKg = Number(currentKg) || 0;
+      const kg = Number(currentKg);
+      if (!Number.isFinite(kg) || kg < 0 || kg > bin.capacityKg) return false;
+      bin.currentOccupancyKg = kg;
       this.logEvent(`Bin ${binId} occupancy updated to ${bin.currentOccupancyKg.toFixed(1)} kg / ${bin.capacityKg} kg`, "INFO");
     }
   }

@@ -1,5 +1,6 @@
 :root {
   --topbar-height: 116px;
+  --waypoint-clearance: 68px;
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-alt: #f1f5f9;
@@ -460,6 +461,17 @@ body {
   padding: 14px 16px 10px;
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
+}
+
+.side-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mobile-panel-switch {
+  display: none;
 }
 
 .panel-eyebrow {
@@ -1038,9 +1050,17 @@ body {
 @media (max-width: 900px) {
   .side-panel {
     top: auto;
-    bottom: 68px;
+    bottom: var(--waypoint-clearance);
     max-height: 44vh;
     width: calc(50vw - 18px);
+  }
+
+  .hud-bottom-bar {
+    width: max-content;
+  }
+
+  .verification-drawer {
+    bottom: var(--waypoint-clearance);
   }
 }
 
@@ -1049,10 +1069,62 @@ body {
   .side-panel-right {
     left: 12px;
     right: 12px;
+    bottom: var(--waypoint-clearance);
     width: auto;
-    max-height: 36vh;
+    max-height: min(48dvh, calc(100dvh - var(--topbar-height) - var(--waypoint-clearance) - 8px));
   }
+
+  .side-panel-body {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-panel-switch {
+    display: inline-flex;
+    min-height: 36px;
+  }
+
+  .hud-top-bar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .hud-brand {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .hud-metrics,
+  .hud-controls {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 3px;
+  }
+
+  .hud-metrics > *,
+  .hud-controls > * {
+    flex: 0 0 auto;
+  }
+
   .hud-bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: calc(100% - 24px);
     border-radius: 14px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .zone-btn {
+    min-height: 36px;
+    padding: 3px;
+    font-size: 0.7rem;
+  }
+
+  .zone-btn kbd {
+    display: none;
   }
 }

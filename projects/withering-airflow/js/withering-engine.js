@@ -99,6 +99,7 @@ export class WitheringEngine {
   }
 
   stepTime(dtHours = 0.5) {
+    if (!Number.isFinite(dtHours) || dtHours <= 0) throw new RangeError("Invalid time step");
     if (this.currentMoisture <= this.targetMoisture) {
       this.targetReached = true;
       return;
@@ -146,36 +147,23 @@ export class WitheringEngine {
   }
 
   simulateFullRun(maxHours = 16, dt = 0.5) {
+    if (!Number.isFinite(dt) || dt <= 0 || !Number.isFinite(maxHours) ||
+        maxHours < 0 || maxHours / dt > 10000) throw new RangeError("Invalid forecast horizon or step");
+    const model = new WitheringEngine();
+    model.setAmbientScenario(this.ambientKey);
+    model.setFanSpeed(this.fanSpeedPercent);
+    model.setTargetMoisture(this.targetMoisture);
+    model.setInitialMoisture(this.initialMoisture);
     const trajectory = [];
-    let curM = this.initialMoisture;
-    let elapsed = 0;
-    let kwh = 0;
-    let reached = false;
-
-    const amb = AMBIENT_SCENARIOS[this.ambientKey];
-    const equilibriumMoisture = 55.0 + 15.0 * amb.rh;
-    const fanFraction = this.fanSpeedPercent / 100.0;
-    const dryingRateK = amb.baseRate * (0.3 + 0.7 * fanFraction) * (amb.tempC / 25.0);
-    const fanPowerKw = this.fanRatedPowerKw * Math.pow(fanFraction, 3);
-
-    while (elapsed <= maxHours) {
+    for (let i = 0; i <= Math.floor(maxHours / dt + 1e-10); i++) {
+      if (i) model.stepTime(dt);
       trajectory.push({
-        elapsedHours: Math.round(elapsed * 10) / 10,
-        moisturePercent: Math.round(curM * 10) / 10,
-        fanKwh: Math.round(kwh * 100) / 100,
-        targetReached: reached
+        elapsedHours: +(i * dt).toFixed(8),
+        moisturePercent: +model.currentMoisture.toFixed(1),
+        fanKwh: +model.cumulativeFanKwh.toFixed(2),
+        targetReached: model.targetReached
       });
-
-      if (curM <= this.targetMoisture && !reached) {
-        reached = true;
-      }
-
-      const deltaM = (curM - equilibriumMoisture) * (1 - Math.exp(-dryingRateK * dt));
-      curM = Math.max(equilibriumMoisture, curM - deltaM);
-      kwh += fanPowerKw * dt;
-      elapsed += dt;
     }
-
     return trajectory;
   }
 

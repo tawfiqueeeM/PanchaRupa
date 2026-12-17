@@ -126,10 +126,18 @@ export class ShiftEngine {
       }
 
       // Valid task assignment candidate
-      coveredTaskMin += duration;
+
       workerAssignments[worker.id].push(task);
     });
 
+    // A worker can cover each minute at most once, even with triple bookings.
+    for (const tasks of Object.values(workerAssignments)) {
+      let end = -Infinity;
+      for (const task of [...tasks].sort((a,b) => a.startMin - b.startMin)) {
+        coveredTaskMin += Math.max(0, task.endMin - Math.max(end, task.startMin));
+        end = Math.max(end, task.endMin);
+      }
+    }
     // Check for double-booking concurrency conflicts
     this.workers.forEach(worker => {
       const assigned = workerAssignments[worker.id] || [];

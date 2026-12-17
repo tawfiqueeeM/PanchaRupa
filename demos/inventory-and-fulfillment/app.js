@@ -71,11 +71,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       invAlertMsg.textContent = snap.exceptions.map(e => e.reason).join(" | ");
     }
 
-    kpiTotalStock.textContent = `${snap.totalStockKg.toFixed(1)} kg`;
-    kpiTotalStockSub.textContent = `Avail: ${snap.totalAvailableKg.toFixed(1)} kg | Res: ${snap.totalReservedKg.toFixed(1)} kg | Disp: ${snap.totalDispatchedKg.toFixed(1)} kg`;
+    kpiTotalStock.textContent = `${snap.totalStockKg.toFixed(3)} kg`;
+    kpiTotalStockSub.textContent = `Avail: ${snap.totalAvailableKg.toFixed(3)} kg | Res: ${snap.totalReservedKg.toFixed(3)} kg | Disp: ${snap.totalDispatchedKg.toFixed(3)} kg`;
 
-    kpiBulk.textContent = `${snap.channelBreakdown.bulkAuctionKg.toFixed(1)} kg`;
-    kpiRetail.textContent = `${snap.channelBreakdown.retailBottlesKg.toFixed(1)} kg`;
+    kpiBulk.textContent = `${snap.channelBreakdown.bulkAuctionKg.toFixed(3)} kg`;
+    kpiRetail.textContent = `${snap.channelBreakdown.retailBottlesKg.toFixed(3)} kg`;
 
     // 2. Render Lots
     renderLots(snap);
@@ -109,10 +109,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             <span class="status-indicator ${dispBadgeClass}" style="font-size:0.75rem; padding:2px 6px;">${l.disposition}</span>
           </div>
           <div style="font-size:0.75rem; display:flex; justify-content:space-between; margin-top:2px;">
-            <span>Total: <strong>${l.totalKg.toFixed(1)} kg</strong></span>
-            <span>Avail: <strong style="color:var(--color-status-success);">${l.availableKg.toFixed(1)} kg</strong></span>
-            <span>Res: <strong>${l.reservedKg.toFixed(1)} kg</strong></span>
-            <span>Disp: <strong>${l.dispatchedKg.toFixed(1)} kg</strong></span>
+            <span>Total: <strong>${l.totalKg.toFixed(3)} kg</strong></span>
+            <span>Avail: <strong style="color:var(--color-status-success);">${l.availableKg.toFixed(3)} kg</strong></span>
+            <span>Res: <strong>${l.reservedKg.toFixed(3)} kg</strong></span>
+            <span>Disp: <strong>${l.dispatchedKg.toFixed(3)} kg</strong></span>
           </div>
           <div class="lot-bar-container" title="Dispatched: ${dispPct.toFixed(0)}%, Reserved: ${resPct.toFixed(0)}%, Avail: ${availPct.toFixed(0)}%">
             <div class="lot-bar-dispatched" style="width:${dispPct}%;"></div>
@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <td><span style="font-size:0.75rem;">${o.channel.replace("_", " ")}</span></td>
           <td style="max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${o.customer}">${o.customer}</td>
           <td>${o.format}</td>
-          <td style="font-family:var(--font-mono); font-weight:700;">${o.allocatedKg.toFixed(1)}</td>
+          <td style="font-family:var(--font-mono); font-weight:700;">${o.allocatedKg.toFixed(3)}</td>
           <td><span class="badge-lifecycle ${o.lifecycleState}">${o.lifecycleState}</span></td>
           <td>${settlementBadge}</td>
           <td style="text-align:right;">${actionsHtml}</td>
@@ -196,7 +196,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const channel = formChannelSelect.value;
     const qty = parseFloat(formQtyInput.value);
     const customer = formCustomerInput.value || "Market Order";
-    const orderId = `ORD-USR-${Date.now().toString().slice(-4)}`;
+    const orderId = `ORD-USR-${Date.now()}`;
     const format = channel === "AUCTION_BULK" ? `Bulk ${qty}kg Sack` : `Retail ${qty}kg Pack`;
 
     const res = engine.reserveLot(orderId, lotId, qty, channel, customer, format, 1);

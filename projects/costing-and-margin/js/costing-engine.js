@@ -117,7 +117,7 @@ export class CostingEngine {
     const varCostPerKg = (leafCostBdt + packagingCostBdt) / this.volumeKg;
     const contributionPerKg = avgRevenuePerKg - varCostPerKg;
     const totalFixedCosts = fixedOverheadBdt + this.outboundFreightBdt;
-    const breakEvenVolumeKg = contributionPerKg > 0 ? Math.round(totalFixedCosts / contributionPerKg) : null;
+    const breakEvenVolumeKg = contributionPerKg > 0 ? Math.ceil(totalFixedCosts / contributionPerKg) : null;
 
     return {
       volumeKg: this.volumeKg,
